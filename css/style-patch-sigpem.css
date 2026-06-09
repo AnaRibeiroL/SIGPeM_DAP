@@ -1,0 +1,317 @@
+/*
+╔═══════════════════════════════════════════════════════════════════════════════════════════════╗
+║   🎖️  SIGPeM – SISTEMA INTEGRADO DE GESTÃO DE PENSÃO MILITAR - EXÉRCITO BRASILEIRO
+║   📄 Arquivo: style-patch-sigpem.css  — PATCH GLOBAL (renomeado de style-patch-v2.0.2.css)
+║   👩‍💻 Revisado por: Asp Sgt Ana Cristina - DAP (Diretoria de Assistência ao Pessoal)
+║   📅 Data: 2026
+║   🔒 Conformidade: Fortify SCA | SonarQube | WCAG 2.1 AA
+╚═══════════════════════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* ==========================================================================
+PATCH-01 — CAUSA RAIZ: Renderização do FontAwesome em <span>
+==========================================================================
+
+CORRIGIDO POR ASP ANA CRISTINA DAP:
+Adicionado blindagem com !important na propriedade "font-weight" e "font-family".
+Isso impede que as regras de texto global (ex: .btn-conteudo span { font-weight: 500 })
+sobrescrevam a anatomia obrigatória do FontAwesome.
+O FontAwesome Free só renderiza ícones no peso exato 900 (Solid) ou 400 (Regular/Brands).
+========================================================================== */
+
+/* CORRIGIDO POR ASP ANA CRISTINA DAP — PATCH-01 */
+span.fas,
+span.far,
+span.fab,
+span.fal,
+span.fad,
+span[class*=" fa-"],
+span[class^="fa-"] {
+    display: inline-block !important;
+    pointer-events: none;
+    color: inherit;
+    line-height: 1;
+    font-style: normal;
+    font-variant: normal;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* BLINDAGEM DE ESPECIFICIDADE CONTRA SEU PRÓPRIO CSS (.btn-conteudo span, etc) */
+span.fas, span[class*="fa-solid"] {
+    font-weight: 900 !important;
+    font-family: "Font Awesome 6 Free", sans-serif !important;
+}
+
+span.fab, span[class*="fa-brands"] {
+    font-weight: 400 !important;
+    font-family: "Font Awesome 6 Brands", sans-serif !important;
+}
+
+span.far, span[class*="fa-regular"] {
+    font-weight: 400 !important;
+    font-family: "Font Awesome 6 Free", sans-serif !important;
+}
+
+
+/* ==========================================================================
+PATCH-02 — Seletor global unificado (i + span) para pointer-events
+========================================================================== */
+i[class*="fa-"],
+span[class*="fa-"],
+em[class*="fa-"] {
+    pointer-events: none;
+}
+
+/* ==========================================================================
+PATCH-03 — Ícones em contextos de fundo escuro/azul (cor branca obrigatória)
+========================================================================== */
+.card-header-menu-inicial i,
+.card-header-menu-inicial span[class*="fa-"],
+.card-header-instituidor i,
+.card-header-instituidor span[class*="fa-"],
+.card-header-requerentes i,
+.card-header-requerentes span[class*="fa-"],
+.card-header-calculo i,
+.card-header-calculo span[class*="fa-"] {
+    color: #ffffff;
+}
+
+.btn-card-menu-inicial i,
+.btn-card-menu-inicial span[class*="fa-"],
+.btn-card-exibir-ocultar i,
+.btn-card-exibir-ocultar span[class*="fa-"],
+.btn-card-exibir-ocultar-instituidor i,
+.btn-card-exibir-ocultar-instituidor span[class*="fa-"],
+.btn-card-exibir-ocultar-requerentes i,
+.btn-card-exibir-ocultar-requerentes span[class*="fa-"],
+.btn-card-exibir-ocultar-calculo i,
+.btn-card-exibir-ocultar-calculo span[class*="fa-"],
+.btn-exibir-ocultar i,
+.btn-exibir-ocultar span[class*="fa-"] {
+    color: #ffffff;
+}
+
+.btn-voltar i,
+.btn-voltar span[class*="fa-"],
+.btn-proximo i,
+.btn-proximo span[class*="fa-"],
+.btn-primary i,
+.btn-primary span[class*="fa-"],
+.btn-secondary i,
+.btn-secondary span[class*="fa-"],
+.btn-acao-topo i,
+.btn-acao-topo span[class*="fa-"] {
+    color: #ffffff;
+}
+
+.faixa-superior-principal i,
+.faixa-superior-principal span[class*="fa-"],
+.menu-container i,
+.menu-container span[class*="fa-"],
+.dropdown-btn i,
+.dropdown-btn span[class*="fa-"] {
+    color: #ffffff;
+}
+
+.banner-boas-vindas-menu-inicial i,
+.banner-boas-vindas-menu-inicial span[class*="fa-"],
+.banner-icone-menu-inicial i,
+.banner-icone-menu-inicial span[class*="fa-"] {
+    color: #ffffff;
+}
+
+.titulo-aba-instituidor i,
+.titulo-aba-instituidor span[class*="fa-"],
+.titulo-aba-requerentes i,
+.titulo-aba-requerentes span[class*="fa-"],
+.titulo-aba-calculo i,
+.titulo-aba-calculo span[class*="fa-"] {
+    color: var(--color-primary);
+}
+
+/* ==========================================================================
+PATCH-04 — Ícones em contextos de cor primária (azul --color-primary)
+========================================================================== */
+.info-card-menu-inicial > i,
+.info-card-menu-inicial > span[class*="fa-"] {
+    color: var(--color-primary);
+    font-size: 28px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.contracheque-titulo i,
+.contracheque-titulo span[class*="fa-"] {
+    color: var(--color-primary);
+}
+
+.subtitulo-secao-form i,
+.subtitulo-secao-form span[class*="fa-"] {
+    color: var(--color-primary);
+}
+
+.info-lei i,
+.info-lei span[class*="fa-"] {
+    color: var(--color-primary);
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+PATCH-05 — Ícones de sucesso (fa-check-circle nas listas de cards)
+========================================================================== */
+.card-lista-menu-inicial li i.fa-check-circle,
+.card-lista-menu-inicial li span.fa-check-circle,
+.card-lista-instituidor li i.fa-check-circle,
+.card-lista-instituidor li span.fa-check-circle,
+.card-lista-requerentes li i.fa-check-circle,
+.card-lista-requerentes li span.fa-check-circle,
+.card-lista-calculo li i.fa-check-circle,
+.card-lista-calculo li span.fa-check-circle {
+    color: var(--color-success);
+    font-size: 14px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+PATCH-06 — Ícones nos modais (sucesso, erro, confirmação)
+========================================================================== */
+.modal-botoes .btn-primary i,
+.modal-botoes .btn-primary span[class*="fa-"],
+.modal-botoes .btn-secondary i,
+.modal-botoes .btn-secondary span[class*="fa-"] {
+    color: #ffffff;
+}
+
+#modalSucessoTitulo i.fa-check-circle,
+#modalSucessoTitulo span.fa-check-circle {
+    color: var(--color-success);
+}
+
+#modalTitulo i,
+#modalTitulo span[class*="fa-"] {
+    color: inherit;
+}
+
+/* ==========================================================================
+PATCH-07 — Ícone do WhatsApp (fab fa-whatsapp)
+========================================================================== */
+.whatsapp-flutuante i,
+.whatsapp-flutuante span[class*="fa-"],
+.whatsapp-flutuante span.fab {
+    color: #ffffff;
+    font-size: 1.5625rem;
+}
+
+/* ==========================================================================
+  PATCH-08 — Ícones nos filtros e botões de filtro (herança de cor)
+   ========================================================================== */
+.filter-btn-menu-inicial i,
+.filter-btn-menu-inicial span[class*="fa-"],
+.filter-btn-instituidor i,
+.filter-btn-instituidor span[class*="fa-"],
+.filter-btn-requerentes i,
+.filter-btn-requerentes span[class*="fa-"],
+.filter-btn-calculo i,
+.filter-btn-calculo span[class*="fa-"] {
+    color: inherit;
+    font-size: 14px;
+}
+
+/* ==========================================================================
+  PATCH-09 — Ícones de pesquisa (search icons — cor cinza)
+   ========================================================================== */
+.search-icon-menu-inicial,
+.search-icon-instituidor,
+.search-icon-requerentes,
+.search-icon-calculo {
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+  PATCH-10 — Correção de especificidade: seletores de título de aba
+   ========================================================================== */
+h2.titulo-aba-instituidor span[class*="fa-"],
+h2.titulo-aba-requerentes span[class*="fa-"],
+h2.titulo-aba-calculo span[class*="fa-"],
+h2.titulo-aba-instituidor i,
+h2.titulo-aba-requerentes i,
+h2.titulo-aba-calculo i {
+    color: var(--color-primary);
+    font-size: 1.8rem;
+}
+
+/* ==========================================================================
+  PATCH-11 — Correção do ícone no dropdown-item (estado normal e hover)
+   ========================================================================== */
+.dropdown-item i,
+.dropdown-item span[class*="fa-"] {
+    color: var(--color-gray-500);
+    font-size: 0.875rem;
+    min-width: 1.125rem;
+    transition: color var(--transition-fast);
+}
+
+.dropdown-item:hover i,
+.dropdown-item:hover span[class*="fa-"] {
+    color: var(--color-primary);
+}
+
+/* ==========================================================================
+  PATCH-12 — Animação de chevron (ícone de seta nos botões expandir/recolher)
+   ========================================================================== */
+.btn-card-exibir-ocultar-instituidor[aria-expanded="true"] span.fa-chevron-down,
+.btn-card-exibir-ocultar-requerentes[aria-expanded="true"] span.fa-chevron-down,
+.btn-card-exibir-ocultar-calculo[aria-expanded="true"] span.fa-chevron-down,
+.btn-exibir-ocultar[aria-expanded="true"] span.fa-chevron-down,
+.btn-card-exibir-ocultar-instituidor[aria-expanded="true"] i.fa-chevron-down,
+.btn-card-exibir-ocultar-requerentes[aria-expanded="true"] i.fa-chevron-down,
+.btn-card-exibir-ocultar-calculo[aria-expanded="true"] i.fa-chevron-down,
+.btn-exibir-ocultar[aria-expanded="true"] i.fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* ==========================================================================
+  PATCH-13 — Notificações (toasts) — ícones brancos
+   ========================================================================== */
+.notificacao i,
+.notificacao span[class*="fa-"] {
+    color: #ffffff;
+    font-size: 1.375rem;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+  PATCH-14 — Remoção de cor explícita em contextos que devem herdar
+   ========================================================================== */
+.card-descricao-menu-inicial span[class*="fa-"],
+.card-descricao-instituidor span[class*="fa-"],
+.card-descricao-requerentes span[class*="fa-"],
+.card-descricao-calculo span[class*="fa-"],
+.mensagem-vazia span[class*="fa-"] {
+    color: inherit;
+}
+
+.mensagem-vazia span.fa-info-circle {
+    color: var(--color-info);
+}
+
+/* ==========================================================================
+  PATCH-15 — Blindagem FontAwesome para chevrons dos botões Toggle
+  ==========================================================================
+  CORRIGIDO POR ASP ANA CRISTINA DAP:
+  Garante font-weight:900 e font-family corretos para os chevrons dos
+  botões de Toggle do Instituidor, independente de regras globais que
+  possam sobrescrever (ex: .btn-conteudo span { font-weight: 500 }).
+  SonarQube S1192: centralizado aqui para não duplicar no style-instituidor.
+   ========================================================================== */
+.btn-card-exibir-ocultar-instituidor span.fa-chevron-down,
+.btn-card-exibir-ocultar-instituidor span.fa-chevron-up,
+.btn-card-exibir-ocultar-instituidor span.fas {
+    font-weight: 900 !important;
+    font-family: "Font Awesome 6 Free", sans-serif !important;
+}

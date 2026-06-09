@@ -1,0 +1,1440 @@
+/*
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║  ── CSS SIGPEM: style-instituidor.css                                         ║
+║                                                                               ║
+║  v3.0.0 — Versão completa:                                                    ║
+║                                                                               ║
+║  Conformidade: SonarQube S1940 | Fortify CWE-20/116 | WCAG 2.1 AA             ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+ÍNDICE DE SEÇÕES
+──────────────────────────────────────────────────────────────────────────────
+1.  GRID DE CARDS
+2.  CARD — estados
+3.  BARRA DE PROGRESSO DA ABA
+4.  CABEÇALHO AZUL DO CARD
+5.  TABELAS RESUMO DAS ENTRADAS SALVAS E BOTÕES DE AÇÃO
+6.  CAMPO FLUTUANTE DENTRO DO CARD INSTITUIDOR
+6.1 INDICADOR DE PREENCHIMENTO DOS CAMPOS
+6.2 CAMPO-HINT
+6.3 SUBTÍTULO DE SEÇÃO DE FORMULÁRIO
+7. TABELAS RESUMO DAS ENTRADAS SALVAS E BOTÕES DE AÇÃO
+7.1 BOTÃO EDITAR
+7.2 BOTÃO EXCLUIR
+8.  FILTROS, BUSCA E BOTÕES DE DOCUMENTO
+9.  BOTÕES DE DOCUMENTO
+10. RESPONSIVIDADE
+11. ACESSIBILIDADE
+──────────────────────────────────────────────────────────────────────────────
+*/
+
+/* ==========================================================================
+1. GRID DE CARDS
+========================================================================== */
+
+/*
+ * Sobrescreve o style.css global que usava repeat(auto-fill, minmax(320px,1fr))
+ * e criava várias colunas. Aqui força sempre uma única coluna (1fr),
+ * deixando o card ocupar toda a largura disponível.
+ */
+#instituidorGridShell.funcionalidades-grid-instituidor,
+.funcionalidades-grid-instituidor {
+    display: grid !important;              /* usa grid layout */
+    grid-template-columns: 1fr !important; /* apenas uma coluna */
+    gap: 24px !important;                  /* espaço entre cards */
+    margin-top: 16px !important;            /* distância superior */
+    padding: 0 !important;                 /* remove padding global */
+    background: transparent !important;    /* fundo transparente */
+    width: 100%;                           /* ocupa toda largura */
+    min-width: 0;                          /* evita quebra inesperada */
+    box-sizing: border-box;                /* inclui borda/padding no cálculo */
+}
+
+/* ==========================================================================
+2. CARD — estados
+========================================================================== */
+
+/*
+ * Sobrescreve style.css global:
+ *  - cursor: pointer → default (card não é clicável)
+ *  - min-height: 250px → auto (altura cresce conforme conteúdo)
+ */
+.card-funcionalidade-instituidor {
+    background: var(--color-white, #ffffff) !important; /* fundo branco */
+    border-radius: var(--radius-lg, 12px) !important;   /* cantos arredondados */
+    border: none !important;                            /* sem borda lateral */
+    overflow: hidden !important;                        /* oculta excesso */
+    transition: box-shadow .25s ease !important;        /* animação da sombra */
+    width: 100% !important;                             /* ocupa toda largura */
+    min-width: 0 !important;                            /* evita quebra */
+    min-height: 0 !important;                           /* remove altura mínima */
+    height: auto !important;                            /* altura automática */
+    cursor: default !important;                         /* cursor padrão */
+    box-sizing: border-box !important;                  /* cálculo de box */
+    display: block !important;                          /* força block */
+    flex-direction: unset !important;                   /* remove flex global */
+}
+
+/* Estado oculto: card não aparece */
+.card-funcionalidade-instituidor.req-card--oculto {
+    display: none !important;
+}
+
+/* Estado ativo: card ganha sombra mais forte/azulada */
+.card-funcionalidade-instituidor.req-card--ativo {
+    box-shadow: 0 4px 24px rgba(44, 104, 188, .22) !important;
+}
+
+/* ==========================================================================
+3. BARRA DE PROGRESSO DA ABA (verificar funcionalidade e se de fato é utilizado
+==========================================================================
+ */
+
+.instituidor-progresso-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    background: white;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-gray-200);
+}
+
+.instituidor-progresso-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-gray-600);
+    white-space: nowrap;
+    min-width: 140px;
+}
+
+.instituidor-progresso-barra {
+    flex: 1;
+    height: 8px;
+    background: var(--color-gray-200);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.instituidor-progresso-fill {
+    height: 100%;
+    background: var(--color-gradient);
+    border-radius: var(--radius-full);
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 0%;
+    /* Garante que a barra chegue a 100% com animação suave */
+    will-change: width;
+}
+
+.instituidor-progresso-fill.completo {
+    background: linear-gradient(
+        135deg,
+        var(--color-success) 0%,
+        var(--color-success-dark) 100%
+    );
+}
+
+.instituidor-progresso-texto {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    min-width: 40px;
+    text-align: right;
+}
+
+.instituidor-progresso-texto.completo {
+    color: var(--color-success);
+}
+
+/* ==========================================================================
+4. CABEÇALHO AZUL DO CARD
+========================================================================== */
+
+.card-header-instituidor {
+    /* Fundo azul em gradiente para o cabeçalho */
+    background: var(--color-gradient,
+        linear-gradient(135deg, #2c68bc 0%, #1a4a8a 100%));
+    /* Espaçamento interno (topo/baixo 14px, laterais 20px) */
+    padding: 16px 20px;
+    /* Cor do texto branca */
+    color: #fff;
+    /* Layout flexível para alinhar elementos */
+    display: flex;
+    justify-content: space-between; /* distribui elementos nas extremidades */
+    align-items: center;            /* centraliza verticalmente */
+    gap: 12px;                      /* espaço entre os itens */
+}
+
+/* Lado esquerdo: ícone + título */
+.card-header-esquerda-instituidor {
+    display: flex;                  /* coloca ícone e título lado a lado */
+    align-items: center;            /* centraliza verticalmente */
+    gap: 12px;                      /* espaço entre ícone e texto */
+    flex: 1;                        /* ocupa espaço proporcional */
+    min-width: 0;                   /* evita quebra inesperada */
+}
+
+.card-icone-instituidor {
+  width: 40px;                     /* largura fixa do ícone */
+  height: 40px;                    /* altura fixa do ícone */
+  background: rgba(0, 0, 0, 0.4);  /* SOLUÇÃO: Fundo translúcido escuro para contraste */
+  border-radius: 10px;             /* cantos arredondados */
+  display: flex;                   /* centraliza conteúdo */
+    align-items: center;
+    justify-content: center;
+  font-size: 1.05rem;              /* tamanho da fonte do ícone */
+  flex-shrink: 0;                  /* impede que o ícone diminua */
+  -webkit-backdrop-filter: blur(10px); /* efeito de desfoque no fundo */
+    backdrop-filter: blur(10px);
+  color: #fff;                     /* cor do ícone */
+}
+
+.card-header-titulo-instituidor {
+    font-size: 1rem;                /* tamanho da fonte do título */
+    font-weight: 700;               /* negrito */
+    color: #fff;                    /* cor branca */
+    letter-spacing: .015em;         /* leve espaçamento entre letras */
+    white-space: nowrap;            /* impede quebra de linha */
+    overflow: hidden;               /* oculta excesso de texto */
+    text-overflow: ellipsis;        /* adiciona "..." se texto for longo */
+}
+
+/* Título do card posicionado ao lado do ícone, dentro do cabeçalho azul */
+.card-header-esquerda-instituidor .card-titulo-instituidor {
+    margin: 0;                      /* remove margem herdada do contexto do corpo */
+    font-size: 1rem;                /* alinhado ao título do cabeçalho */
+    font-weight: 700;
+    color: #fff;                    /* texto branco sobre o fundo azul */
+    letter-spacing: .015em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Descrição abaixo do header */
+.card-desc-instituidor {
+    padding: 6px 20px 8px;          /* espaçamento interno */
+    font-size: .8rem;               /* texto menor */
+    color: var(--color-gray-500, #64748b); /* cor cinza */
+    border-bottom: 1px solid var(--color-gray-100, #f1f5f9); /* linha separadora */
+    margin: 0;                      /* remove margens padrão */
+    line-height: 1.4;               /* altura da linha para legibilidade */
+    background: var(--color-white, #fff); /* fundo branco */
+}
+
+/* ── Botão Salvar ────────────────────────────────────────────────────────── */
+
+.btn-salvar-instituidor {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+  background: #107c41; /* SOLUÇÃO: Verde corporativo de alto contraste */
+  color: #fff;        /* O texto branco agora contrasta perfeitamente */
+    border: 1px solid #0b592e;
+    border-radius: 20px;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .1s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-salvar-instituidor:hover {
+    background: rgba(255, 255, 255, .32);
+    border-color: rgba(255, 255, 255, .80);
+}
+
+.btn-salvar-instituidor:active {
+    opacity: .85;
+}
+
+.btn-salvar-instituidor--salvo {
+    background: rgba(34, 197, 94, .70);
+    border-color: rgba(34, 197, 94, .90);
+    cursor: default;
+}
+
+.btn-salvar-instituidor--editando {
+    background: rgba(245, 158, 11, .75);
+    border-color: rgba(245, 158, 11, .95);
+}
+
+.btn-salvar-instituidor:disabled {
+    opacity: .85;
+    cursor: default;
+    pointer-events: none;
+}
+
+.btn-salvar-instituidor span[class*="fa-"] {
+    font-size: .82rem;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+5. CORPO DO CARD — formulário único
+========================================================================== */
+
+.card-body-instituidor {
+    /* Espaçamento interno: topo, laterais, inferior */
+    padding: 12px 2px 12px;
+    margin: 0;                           /* remove margens padrão */
+    width: 100%;                         /* ocupa toda largura do card */
+    box-sizing: border-box;              /* inclui padding/borda no cálculo da largura */
+    min-width: 0;                       /* impede quebra de linha */
+}
+
+/* ── Campos de entrada do Instituidor ─────────────────────────────────────── */
+.card-footer-instituidor
+.campo-flutuante input:not([type="checkbox"]):not([type="radio"]),
+.card-footer-instituidor
+.campo-flutuante select {
+    height: 44px !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+    border-color: #b0b8c9 !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+}
+
+.card-footer-instituidor
+.campo-flutuante textarea {
+    min-height: 82px !important;
+    padding: 24px 12px 8px !important;
+    font-size: 13px !important;
+    border-color: #b0b8c9 !important;
+    border-radius: 6px !important;
+}
+
+/* ── Foco: borda + box-shadow + cor do label (WCAG 1.4.3 — contraste ≥ 4.5:1) */
+.card-footer-instituidor .campo-flutuante input:focus,
+.card-footer-instituidor .campo-flutuante select:focus,
+.card-footer-instituidor .campo-flutuante textarea:focus {
+    border-color: var(--color-primary, #2c68bc) !important;
+    box-shadow: 0 0 0 3px rgba(44, 104, 188, .12),
+                0 1px 2px rgba(0, 0, 0, .05) !important;
+    outline: none !important;
+}
+
+/* ── :focus-visible — WCAG 2.1 SC 2.4.7 (foco sempre visível via teclado) ── */
+.card-footer-instituidor .campo-flutuante input:focus-visible,
+.card-footer-instituidor .campo-flutuante select:focus-visible,
+.card-footer-instituidor .campo-flutuante textarea:focus-visible {
+    outline: 2px solid var(--color-primary, #2c68bc) !important;
+    outline-offset: 1px !important;
+}
+
+/* ── Label ao focar ─────────────────────────────────────────────────────────── */
+.card-footer-instituidor .campo-flutuante input:focus + label,
+.card-footer-instituidor .campo-flutuante select:focus + label,
+.card-footer-instituidor .campo-flutuante textarea:focus + label {
+    color: var(--color-primary, #2c68bc) !important;
+}
+
+#instituidorGridShell .campos-grid {
+    gap: 0 !important;                   /* remove espaçamento extra entre blocos */
+    padding: 8px 8px 0;                  /* espaçamento interno lateral */
+    padding-top: 8px;                    /* espaço no topo para afastar campos do título */
+    background: transparent !important;  /* fundo limpo */
+    border: none !important;             /* remove borda do grid */
+}
+
+    #instituidorGridShell .form-grid-2,
+    #instituidorGridShell .form-grid-2-3,
+    #instituidorGridShell .form-grid-3,
+    #instituidorGridShell .form-grid-4,
+    #instituidorGridShell .form-grid-5,
+    #instituidorGridShell .form-grid-6,
+    #instituidorGridShell .form-grid-7,
+    #instituidorGridShell .form-grid-8,
+    #instituidorGridShell .form-grid-9 {
+    gap: 10px !important;               /* espaço horizontal entre colunas */
+    padding: 8px 8px 0;                 /* espaçamento interno lateral */
+    padding-top: 8px;                   /* espaço no topo para afastar campos do título */
+    margin-bottom: 4px !important;      /* espaço inferior entre grids */
+    border: none !important;            /* remove borda herdada do grid */
+}
+
+/* Subtítulos de seção: colados ao primeiro campo, respiro mínimo acima */
+#instituidorGridShell .subtitulo-secao-form {
+    margin: 8px 0 2px !important;       /* espaço acima e abaixo do subtítulo */
+    font-size: .81rem !important;       /* tamanho da fonte do subtítulo */
+}
+
+/* Primeira ocorrência do subtítulo não precisa da margem-top extra */
+#instituidorGridShell .campos-grid > .subtitulo-secao-form:first-child {
+    margin-top: 4px !important;
+}
+
+/* Subtítulos de seção: espaçamento extra para separação visual */
+#instituidorGridShell .subtitulo-secao-form + .subtitulo-secao-form {
+    margin-top: 8px !important;
+}
+
+/* ── Distribuição das Colunas do Grid (Homologado SonarQube) ─────────────── */
+#instituidorGridShell .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-8 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-9 { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-10 { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+#instituidorGridShell .form-grid-2-3 { display: grid; grid-template-columns: repeat(2, 1fr)  repeat(3, 1fr); }
+
+/* Modificadores de tamanho de coluna (Spans) */
+#instituidorGridShell .span-2 { grid-column: span 2 / span 2; }
+#instituidorGridShell .span-3 { grid-column: span 3 / span 3; }
+#instituidorGridShell .span-4 { grid-column: span 4 / span 4; }
+#instituidorGridShell .span-5 { grid-column: span 5 / span 5; }
+#instituidorGridShell .span-6 { grid-column: span 6 / span 6; }
+#instituidorGridShell .span-7 { grid-column: span 7 / span 7; }
+
+/* ==========================================================================
+6. CAMPO FLUTUANTE DENTRO DO CARD INSTITUIDOR
+========================================================================== */
+
+#instituidorGridShell .campo-flutuante {
+    margin-bottom: 16px !important;     /* respiro e espaço acima do campo para o label flutuar */
+    padding-top: 8px;                   /* espaço no topo para afastar campos do título */
+}
+
+#instituidorGridShell .campo-flutuante input,
+#instituidorGridShell .campo-flutuante select {
+    height: 44px !important;            /* padrão global — garante label centrado em top:22px */
+    padding: 10px 12px !important;      /* igual ao global — não quebra a animação do label */
+    padding-top: 8px;                   /* espaço no topo para afastar campos do título */
+    font-size: 13px !important;         /* tamanho da fonte igual ao global */
+    border-color: #b0b8c9 !important; /* cinza azulado — visível e moderno */
+    border-radius: 5px !important;      /* cantos dos campos arredondados */
+}
+
+/* Textarea: padding-top compatível com label em top:25px (global) */
+#instituidorGridShell .campo-flutuante textarea {
+    height: auto !important;             /* altura automática */
+    min-height: 82px !important;         /* altura mínima */
+    padding: 10px 12px 8px !important;   /* espaçamento interno direita, baixo e esquerda */
+    font-size: 13px !important;          /* tamanho da fonte igual ao global */
+    border-color: #b0b8c9 !important;  /* cinza azulado — visível e moderno */
+    border-radius: 5px !important;       /* cantos dos campos arredondados */
+}
+
+/* Cor de foco alinhada ao azul primário do sistema */
+#instituidorGridShell .campo-flutuante input:focus,
+#instituidorGridShell .campo-flutuante select:focus,
+#instituidorGridShell .campo-flutuante textarea:focus {
+    border-color: var(--color-primary, #2c68bc) !important;  /* cor da borda ao foco */
+    box-shadow: 0 0 0 3px rgba(44, 104, 188, .12),           /* cor da sombra ao foco */
+                0 1px 2px rgba(0, 0, 0, .05) !important;     /* cor da sombra ao foco */
+}
+
+/* Label ao focar: azul primário do sistema (sobrescreve #2563eb do global) */
+#instituidorGridShell .campo-flutuante input:focus + label,
+#instituidorGridShell .campo-flutuante select:focus + label,
+#instituidorGridShell .campo-flutuante textarea:focus + label,
+#instituidorGridShell .campo-flutuante input:focus:not(:placeholder-shown) + label,
+#instituidorGridShell .campo-flutuante select:focus:valid + label,
+#instituidorGridShell .campo-flutuante textarea:focus:not(:placeholder-shown) + label {
+    color: var(--color-primary, #2c68bc) !important;        /* cor do label ao focar */
+}
+
+/* Skeleton loader para campos ainda não renderizados */
+#instituidorGridShell .campo-flutuante.carregando input,
+#instituidorGridShell .campo-flutuante.carregando select {
+    background: linear-gradient(
+        90deg,
+        var(--color-gray-100) 25%,
+        var(--color-gray-200) 50%,
+        var(--color-gray-100) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-color: transparent;
+    pointer-events: none;
+}
+
+/* Campos com span */
+#instituidorGridShell .campo-flutuante.span-2 { grid-column: span 2; }
+#instituidorGridShell .campo-flutuante.span-3 { grid-column: span 3; }
+#instituidorGridShell .campo-flutuante.span-4 { grid-column: span 4; }
+#instituidorGridShell .campo-flutuante.span-5 { grid-column: span 5; }
+#instituidorGridShell .campo-flutuante.span-6 { grid-column: span 6; }
+#instituidorGridShell .campo-flutuante.span-7 { grid-column: span 7; }
+#instituidorGridShell .campo-flutuante.span-8 { grid-column: span 8; }
+#instituidorGridShell .campo-flutuante.span-9 { grid-column: span 9; }
+
+/* Span pleno — campo que ocupa toda a largura da linha */
+#instituidorGridShell .campo-flutuante.span-full { grid-column: 1 / -1; }
+
+
+/* ==========================================================================
+6.1. INDICADOR DE PREENCHIMENTO DOS CAMPOS (verificar a funcionalidade e se
+de fato está sendo utilizado em algum lugar do projeto SIGPEM)
+=============================================================================
+ */
+
+.card-footer-instituidor {
+    /* Estilo base no style.css; aqui apenas adicionamos o flex para o status */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card-status-preenchimento {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--color-gray-500);
+    padding: 4px 0;
+}
+
+/* Cor herdada do estado do card. */
+.card-status-preenchimento span[class*="fa-"] {
+    font-size: 12px;
+    color: inherit;
+}
+
+.card-status-preenchimento.status-vazio     { color: var(--color-gray-400); }
+.card-status-preenchimento.status-parcial   { color: var(--color-warning); }
+.card-status-preenchimento.status-completo  { color: var(--color-success); }
+
+/* ==========================================================================
+6.2 CAMPO-HINT
+==========================================================================
+Estilo de ícone usado nos campos de tempo de serviço.
+========================================================================== */
+
+/* Hint com referência legal (Lei, Portaria) */
+.campo-hint {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 0.7rem;
+    color: var(--color-gray-500);
+    line-height: 1.4;
+    font-style: italic;
+}
+
+/* Ícone do hint — gerado via JS como <span class="fas fa-book"> */
+.campo-hint span[class*="fa-"] {
+    font-size: 10px;
+    color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+6.3 SUBTÍTULO DE SEÇÃO DE FORMULÁRIO
+==========================================================================
+Complementa o .subtitulo-secao-form do style.css principal com estilos
+específicos para os subtítulos do Instituidor (ex: "Informações do Óbito").
+========================================================================== */
+
+/* Espaçamento superior para separação visual. */
+.campos-grid .subtitulo-secao-form {
+    margin-top: 12px;
+}
+
+/* Subtítulo imediatamente após o início do grid não precisa de margem extra */
+.campos-grid > .subtitulo-secao-form:first-child {
+    margin-top: 0;
+}
+
+/* Ícone do subtítulo — <span class="fas fa-..."> gerado por criarSubtitulo() */
+.subtitulo-secao-form > span[class*="fa-"] {
+    color: var(--color-primary);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+7. TABELAS RESUMO DAS ENTRADAS SALVAS E BOTÕES DE AÇÃO
+========================================================================== */
+
+/* 7. TABELAS RESUMO DAS ENTRADAS SALVAS
+   -------------------------------------------------------------------------- */
+.instituidor-tabela-resumo-wrapper {
+    padding: 0 24px 22px;   /* alinhado ao padding lateral do card-body-requerentes */
+}
+
+.instituidor-tabela-resumo-titulo {
+    display: flex;                          /* ícone + texto lado a lado */
+    align-items: center;                    /* centraliza verticalmente */
+    gap: 7px;                               /* espaço entre ícone e texto */
+    font-size: .78rem;                      /* tamanho da fonte */
+    font-weight: 700;                       /* negrito */
+    color: var(--color-secondary, #1a3a6b); /* cor do título */
+    text-transform: uppercase;              /* texto em maiúsculas */
+    letter-spacing: .06em;                  /* espaçamento entre letras */
+    margin: 0 0 10px;                       /* espaço abaixo do título */
+    padding-top: 4px;                       /* respiro superior */
+    border-top: 1px dashed var(--color-gray-200, #e2e8f0); /* linha separadora */
+}
+
+.instituidor-tabela-resumo-titulo .fas {
+    color: var(--color-primary, #2c68bc);   /* cor do ícone */
+    font-size: .78rem;                      /* tamanho do ícone */
+}
+
+.instituidor-tabela-resumo-scroll {
+  overflow-x: auto;                         /* permite rolagem horizontal */
+  border-radius: var(--radius-md, 8px);     /* cantos arredondados */
+  border: 1px solid var(--color-gray-200, #e2e8f0); /* borda leve */
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .05);  /* sombra suave */
+}
+
+/* Barra de rolagem discreta para navegadores modernos */
+.instituidor-tabela-resumo-scroll::-webkit-scrollbar {
+    height: 6px;                            /* altura da barra horizontal */
+}
+.instituidor-tabela-resumo-scroll::-webkit-scrollbar-track {
+    background: transparent;                /* fundo invisível */
+}
+.instituidor-tabela-resumo-scroll::-webkit-scrollbar-thumb {
+    background: rgba(44, 104, 188, .3);     /* cor azul translúcida */
+    border-radius: 4px;                     /* cantos arredondados */
+}
+.instituidor-tabela-resumo-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(44, 104, 188, .5);     /* cor mais forte ao passar o mouse */
+}
+
+.instituidor-tabela-resumo {
+    width: 100%;                            /* ocupa toda largura */
+    border-collapse: collapse;              /* remove espaçamento entre células */
+    font-size: .83rem;                      /* tamanho da fonte */
+    background: var(--color-white, #fff);   /* fundo branco */
+}
+
+.instituidor-tabela-resumo thead {
+    background: linear-gradient(135deg, #2c68bc 0%, #1a4a8a 100%); /* cabeçalho azul */
+}
+
+.instituidor-tabela-resumo thead th {
+    padding: 10px 14px;                     /* espaçamento interno */
+    font-size: .75rem;                      /* fonte menor */
+    font-weight: 700;                       /* negrito */
+    text-align: left;                       /* alinhamento à esquerda */
+    text-transform: uppercase;              /* texto em maiúsculas */
+    letter-spacing: .05em;                  /* espaçamento entre letras */
+    white-space: nowrap;                    /* impede quebra de linha */
+    color: #fff;                            /* texto branco */
+    border: none;                           /* sem borda */
+}
+
+.instituidor-tabela-resumo tbody tr {
+    border-bottom: 1px solid var(--color-gray-100, #f1f5f9); /* linha separadora */
+    transition: background .12s ease;       /* animação ao passar o mouse */
+}
+
+.instituidor-tabela-resumo tbody tr:last-child { border-bottom: none; }
+
+.instituidor-tabela-resumo tbody tr:hover {
+    background: rgba(44, 104, 188, .04);    /* destaque ao passar o mouse */
+}
+
+.instituidor-tabela-resumo tbody td {
+    padding: 9px 14px;                      /* espaçamento interno */
+    color: var(--color-gray-700, #374151);  /* cor do texto */
+    vertical-align: middle;                 /* centraliza verticalmente */
+}
+
+.instituidor-tabela-seq {
+    width: 40px;                            /* largura fixa */
+    text-align: center;                     /* centraliza número */
+    font-weight: 700;                       /* negrito */
+    color: var(--color-primary, #2c68bc);   /* cor azul */
+    font-size: .8rem;                       /* tamanho da fonte */
+}
+
+.instituidor-tabela-nome {
+    font-weight: 600;                       /* semi-negrito */
+    max-width: 200px;                       /* largura máxima */
+    overflow: hidden;                       /* oculta excesso */
+    text-overflow: ellipsis;                /* adiciona "..." se texto for longo */
+    white-space: nowrap;                    /* impede quebra de linha */
+}
+
+.instituidor-tabela-cpf {
+    font-family: "Courier New", Courier, monospace; /* fonte monoespaçada */
+    font-size: .82rem;                      /* tamanho da fonte */
+    white-space: nowrap;                    /* impede quebra de linha */
+}
+
+.instituidor-tabela-acoes {
+    white-space: nowrap;                    /* impede quebra de linha */
+    width: 84px;                            /* largura fixa */
+    text-align: center;                     /* centraliza ações */
+}
+
+.instituidor-tabela-row--oculta { display: none; }  /* oculta linha específica */
+
+/* 7.1 BOTÃO EDITAR
+   -------------------------------------------------------------------------- */
+.instituidor-btn-editar-entrada {
+    /* Posicionamento e Display */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 4px;
+
+    /* Dimensões e Espaçamento */
+    width: 30px;
+    height: 30px;
+
+    /* Bordas e Contorno */
+    border: 1.5px solid var(--color-primary, #2c68bc);
+    border-radius: 7px;
+
+    /* Fundo e Cores */
+    background-color: transparent; /* Uso de background-color para maior clareza semântica */
+    color: var(--color-primary, #2c68bc);
+
+    /* Interação e Comportamento */
+    cursor: pointer;
+    /* Transições suaves para melhorar a experiência do usuário (UX) */
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+/* Estado: Hover (Passar o mouse) */
+.instituidor-btn-editar-entrada:hover {
+    background-color: var(--color-primary, #2c68bc);
+    color: #ffffff; /* Uso de cores hexadecimais completas (6 dígitos) para consistência */
+}
+
+/* Estado: Active (Clique/Pressionado) */
+.instituidor-btn-editar-entrada:active {
+    opacity: 0.80;
+}
+
+/* Estado: Focus (Acessibilidade via teclado - WCAG 2.1)
+   O uso de :focus-visible garante que o contorno apareça apenas para usuários de teclado */
+.instituidor-btn-editar-entrada:focus-visible {
+    outline: 3px solid rgba(44, 104, 188, 0.45);
+    outline-offset: 2px;
+}
+
+/* Ícone interno (FontAwesome) */
+.instituidor-btn-editar-entrada span[class*="fa-"] {
+    font-size: 0.75rem;
+    color: inherit; /* Herda a cor do botão pai de forma dinâmica */
+    pointer-events: none; /* Evita interferência do ícone em eventos de clique do JS */
+}
+
+/* ==========================================================================
+7.2 BOTÃO EXCLUIR
+-------------------------------------------------------------------------- */
+
+.instituidor-btn-excluir-entrada {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--color-danger, #d9534f);
+    border-radius: 7px;
+    background-color: transparent;
+    color: var(--color-danger, #d9534f);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+/* Estado hover: Inverte as cores mantendo excelente contraste */
+.instituidor-btn-excluir-entrada:hover {
+    background-color: var(--color-danger, #d9534f);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Feedback visual ao clicar */
+.instituidor-btn-excluir-entrada:active {
+    opacity: 0.80;
+}
+
+/* Acessibilidade: Contorno sólido visível para navegação por teclado (WCAG 2.1) */
+.instituidor-btn-excluir-entrada:focus-visible {
+    outline: 2px solid var(--color-danger, #d9534f);
+    outline-offset: 2px;
+}
+
+/* Estilização e isolamento do ícone interno */
+.instituidor-btn-excluir-entrada span[class*="fa-"] {
+    font-size: 0.75rem;
+    color: inherit;
+    pointer-events: none; /* Evita falhas de alvo de clique no JS */
+}
+
+/* ==========================================================================
+   7.3 RESUMO POR CARD — gerado dinamicamente por UIInstituidor (inst-*)
+   Mesmo padrão visual do style-requerentes.css para consistência de UI.
+   ========================================================================== */
+
+/* Wrapper — inserido após o card-footer via JS */
+.inst-tabela-resumo-wrapper {
+    padding: 0 24px 22px;
+    margin-top: 4px;
+}
+
+/* Cabeçalho do resumo: título à esquerda, botões Editar/Excluir à direita */
+.inst-tabela-resumo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--color-gray-200, #e2e8f0);
+}
+
+.inst-tabela-resumo-acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Título do bloco de resumo */
+.inst-tabela-resumo-titulo {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--color-secondary, #1a3a6b);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin: 0;
+}
+
+.inst-tabela-resumo-titulo .fas,
+.inst-tabela-resumo-titulo span[class*="fa-"] {
+    color: var(--color-primary, #2c68bc);
+    font-size: .78rem;
+}
+
+/* Container com rolagem horizontal */
+.inst-tabela-resumo-scroll {
+    overflow-x: auto;
+    border-radius: var(--radius-md, 8px);
+    border: 1px solid var(--color-gray-200, #e2e8f0);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .05);
+}
+
+.inst-tabela-resumo-scroll::-webkit-scrollbar { height: 6px; }
+.inst-tabela-resumo-scroll::-webkit-scrollbar-track { background: transparent; }
+.inst-tabela-resumo-scroll::-webkit-scrollbar-thumb {
+    background: rgba(44, 104, 188, .3);
+    border-radius: 4px;
+}
+.inst-tabela-resumo-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(44, 104, 188, .5);
+}
+
+/* Tabela */
+.inst-tabela-resumo {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .83rem;
+    background: var(--color-white, #fff);
+}
+
+.inst-tabela-resumo thead {
+    background: linear-gradient(135deg, #2c68bc 0%, #1a4a8a 100%);
+}
+
+.inst-tabela-resumo thead th {
+    padding: 10px 14px;
+    font-size: .75rem;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+    color: #fff;
+    border: none;
+}
+
+.inst-tabela-resumo tbody tr {
+    border-bottom: 1px solid var(--color-gray-100, #f1f5f9);
+    transition: background .12s ease;
+}
+
+.inst-tabela-resumo tbody tr:last-child { border-bottom: none; }
+
+.inst-tabela-resumo tbody tr:hover {
+    background: rgba(44, 104, 188, .04);
+}
+
+.inst-tabela-resumo tbody td {
+    padding: 8px 14px;
+    color: var(--color-gray-700, #374151);
+    vertical-align: middle;
+}
+
+/* Célula com rótulo do campo */
+.inst-tabela-campo {
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--color-gray-500, #64748b);
+    white-space: nowrap;
+    width: 38%;
+}
+
+/* Célula com o valor salvo */
+.inst-tabela-valor {
+    font-size: .83rem;
+    font-weight: 500;
+    color: var(--color-secondary, #1a3a6b);
+}
+
+/* Rodapé com os botões de ação */
+.inst-tabela-resumo tfoot tr {
+    background: var(--color-gray-50, #f8fafc);
+    border-top: 1.5px solid var(--color-gray-200, #e2e8f0);
+}
+
+.inst-tabela-acoes {
+    padding: 10px 14px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* ── Botão Editar (inst) ───────────────────────────────────────────────── */
+.inst-btn-editar-entrada {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: 1.5px solid var(--color-primary, #2c68bc);
+    border-radius: 7px;
+    background-color: transparent;
+    color: var(--color-primary, #2c68bc);
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 6px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.inst-btn-editar-entrada:hover {
+    background-color: var(--color-primary, #2c68bc);
+    color: #ffffff;
+}
+
+.inst-btn-editar-entrada:active { opacity: .80; }
+
+.inst-btn-editar-entrada:focus-visible {
+    outline: 3px solid rgba(44, 104, 188, .45);
+    outline-offset: 2px;
+}
+
+.inst-btn-editar-entrada span[class*="fa-"] {
+    font-size: .75rem;
+    color: inherit;
+    pointer-events: none;
+}
+
+/* ── Botão Excluir (inst) ─────────────────────────────────────────────── */
+.inst-btn-excluir-entrada {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: 1.5px solid var(--color-danger, #d9534f);
+    border-radius: 7px;
+    background-color: transparent;
+    color: var(--color-danger, #d9534f);
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.inst-btn-excluir-entrada:hover {
+    background-color: var(--color-danger, #d9534f);
+    color: #ffffff;
+}
+
+.inst-btn-excluir-entrada:active { opacity: .80; }
+
+.inst-btn-excluir-entrada:focus-visible {
+    outline: 2px solid var(--color-danger, #d9534f);
+    outline-offset: 2px;
+}
+
+.inst-btn-excluir-entrada span[class*="fa-"] {
+    font-size: .75rem;
+    color: inherit;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+8. FILTROS, BUSCA E BOTÕES DE DOCUMENTO
+========================================================================== */
+
+.filtros-container-instituidor {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.search-wrapper-instituidor {
+    position: relative;
+    max-width: 380px;
+}
+
+.search-icon-instituidor {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-gray-400, #94a3b8);
+    font-size: .88rem;
+    pointer-events: none;
+}
+
+.search-box-instituidor {
+    width: 100%;
+    padding: 9px 14px 9px 36px;
+    border: 1.5px solid var(--color-gray-200, #e2e8f0);
+    border-radius: 8px;
+    font-size: .875rem;
+    background: var(--color-white, #fff);
+    color: var(--color-gray-700, #374151);
+    transition: border-color .18s, box-shadow .18s;
+    box-sizing: border-box;
+}
+
+.search-box-instituidor:focus {
+    outline: none;
+    border-color: var(--color-primary, #2c68bc);
+    box-shadow: 0 0 0 3px rgba(44, 104, 188, .12);
+}
+
+/* Linha que contém filtros + separador + botões de documento */
+.filtros-e-docs-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.filtros-btns-instituidor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.filter-btn-instituidor {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border: 1.5px solid var(--color-gray-200, #e2e8f0);
+    border-radius: 20px;
+    background: var(--color-white, #fff);
+    color: var(--color-gray-600, #4b5563);
+    font-size: .82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .18s ease;
+    white-space: nowrap;
+}
+
+.filter-btn-instituidor:hover {
+    border-color: var(--color-primary, #2c68bc);
+    color: var(--color-primary, #2c68bc);
+    background: rgba(44, 104, 188, .05);
+}
+
+.filter-btn-instituidor.active {
+    background: var(--color-primary, #2c68bc);
+    border-color: var(--color-primary, #2c68bc);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(44, 104, 188, .28);
+}
+
+.filter-btn-instituidor span[class*="fa-"] {
+    font-size: .8rem;
+    color: inherit;
+    pointer-events: none;
+}
+
+/* Separador visual entre filtros e botões de documento */
+.filtros-docs-separador {
+    display: block;
+    width: 1px;
+    height: 28px;
+    background: var(--color-gray-200, #e2e8f0);
+    flex-shrink: 0;
+    margin: 0 2px;
+    align-self: center;
+}
+
+/* ==========================================================================
+9. BOTÕES DE DOCUMENTO (Parecer, Nota BI, TPM, AATPM)
+Design unificado, coerente e proporcional ao restante da interface.
+========================================================================= */
+
+.req-docs-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+/* ==========================================================================
+BOTÕES DE DOCUMENTO (Estilo Ghost)
+-------------------------------------------------------------------------- */
+
+.instituidor-doc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    cursor: pointer;
+    white-space: nowrap;
+    background: var(--color-white, #fff);
+    color: var(--color-gray-700, #374151);
+    border: 1.5px solid var(--color-gray-200, #e2e8f0);
+    transition: background .18s ease, border-color .18s ease,
+                color .18s ease, box-shadow .18s ease, transform .1s ease;
+}
+
+/* Hover: Aplica um fundo cinza muito suave para feedback estático, limpando o bloco vazio */
+.instituidor-doc-btn:hover {
+    background: var(--color-gray-50, #f9fafb);
+    border-color: var(--color-gray-300, #cbd5e1);
+}
+
+/* Feedback táctil simples ao clicar */
+.instituidor-doc-btn:active {
+    opacity: .88;
+}
+
+/* Acessibilidade WCAG: Contorno sólido de alto contraste para navegação por teclado */
+.instituidor-doc-btn:focus-visible {
+    outline: 2px solid var(--color-primary, #2c68bc);
+    outline-offset: 2px;
+}
+
+/* Estilização interna do ícone do botão */
+.instituidor-doc-btn span[class*="fa-"] {
+    font-size: .82rem;
+    pointer-events: none; /* Evita que o clique no ícone quebre seletores JavaScript */
+}
+
+/* Texto descritivo interno do botão */
+.instituidor-doc-btn-label {
+    pointer-events: none;
+    color: var(--color-gray-700, #374151);
+}
+
+/* ── Modificador: Parecer (Estilo Azul-Índigo) ───────────────────────────── */
+
+/* Define a cor de borda padrão para o tipo parecer */
+.instituidor-doc-btn--parecer {
+    border-color: #1d4ed8;
+}
+
+/* Aplica a cor identificadora do parecer estritamente ao ícone */
+.instituidor-doc-btn--parecer span[class*="fa-"] {
+    color: #1d4ed8;
+}
+
+/* Hover: Aplica preenchimento leve translúcido e sombra suave na cor tema */
+.instituidor-doc-btn--parecer:hover {
+    background: rgba(29, 78, 216, .07); /* Tint suave azul */
+    box-shadow: 0 2px 8px rgba(29, 78, 216, .18);
+    /* CORREÇÃO SONARQUBE: Removidos border-color e color duplicados que já vinham do seletor pai */
+}
+
+/* Altera a cor do texto do label interno durante o hover para consistência visual */
+.instituidor-doc-btn--parecer:hover .instituidor-doc-btn-label {
+    color: #1d4ed8;
+}
+
+/* ── Modificador: Nota BI (Estilo Verde-Azulado) ────────────────────────── */
+
+/* Define a cor de borda padrão para o tipo Nota BI */
+.instituidor-doc-btn--notabi {
+    border-color: #0f766e;
+}
+
+/* Aplica a cor identificadora da Nota BI estritamente ao ícone */
+.instituidor-doc-btn--notabi span[class*="fa-"] {
+    color: #0f766e;
+}
+
+/* Hover: Aplica preenchimento leve translúcido e sombra suave na cor tema */
+.instituidor-doc-btn--notabi:hover {
+    background: rgba(15, 118, 110, .07); /* Tint suave verde-azulado */
+    box-shadow: 0 2px 8px rgba(15, 118, 110, .18);
+    /* CORREÇÃO SONARQUBE: Removidos border-color e color duplicados que já vinham do seletor pai */
+}
+
+/* Altera a cor do texto do label interno durante o hover para consistência visual */
+.instituidor-doc-btn--notabi:hover .instituidor-doc-btn-label {
+    color: #0f766e;
+}
+
+/* ── Modificador: TPM (Estilo Âmbar Escuro) ─────────────────────────────── */
+
+/* Define a cor de borda padrão para o tipo TPM */
+.instituidor-doc-btn--tpm {
+    border-color: #b45309;
+}
+
+/* Aplica a cor identificadora do TPM estritamente ao ícone */
+.instituidor-doc-btn--tpm span[class*="fa-"] {
+    color: #b45309;
+}
+
+/* Hover: Aplica preenchimento leve translúcido e sombra suave na cor tema */
+.instituidor-doc-btn--tpm:hover {
+    background: rgba(180, 83, 9, .07); /* Tint suave âmbar */
+    box-shadow: 0 2px 8px rgba(180, 83, 9, .18);
+    /* CORREÇÃO SONARQUBE: Removidos border-color e color duplicados do hover */
+}
+
+/* Altera a cor do texto do label interno durante o hover para consistência visual */
+.instituidor-doc-btn--tpm:hover .instituidor-doc-btn-label {
+    color: #b45309;
+}
+
+/* ── Modificador: AATPM (Estilo Roxo) ───────────────────────────────────── */
+
+/* Define a cor de borda padrão para o tipo AATPM */
+.instituidor-doc-btn--aatpm {
+    border-color: #6d28d9;
+}
+
+/* Aplica a cor identificadora do AATPM estritamente ao ícone */
+.instituidor-doc-btn--aatpm span[class*="fa-"] {
+    color: #6d28d9;
+}
+
+/* Hover: Aplica preenchimento leve translúcido e sombra suave na cor tema */
+.instituidor-doc-btn--aatpm:hover {
+    background: rgba(109, 40, 217, .07); /* Tint suave roxo */
+    box-shadow: 0 2px 8px rgba(109, 40, 217, .18);
+    /* CORREÇÃO SONARQUBE: Removidos border-color e color duplicados do hover */
+}
+
+/* Altera a cor do texto do label interno durante o hover para consistência visual */
+.instituidor-doc-btn--aatpm:hover .instituidor-doc-btn-label {
+    color: #6d28d9;
+}
+
+/* ==========================================================================
+10. RESPONSIVIDADE
+========================================================================== */
+
+/* ── Tablet Grande (≤ 1199px) ────────────────────────────────────────────── */
+@media screen and (max-width: 1100px) {
+    .filtros-e-docs-row { gap: 6px; }
+    .instituidor-doc-btn         { padding: 6px 12px; font-size: .79rem; }
+}
+
+/* ── Tablet (≤ 1024px) ───────────────────────────────────────────────────── */
+@media screen and (max-width: 1024px) {
+    .card-header-instituidor { padding: 12px 16px; }
+    .card-header-titulo-instituidor { font-size: .95rem; }
+
+    .btn-salvar-requerentes { font-size: .78rem; padding: 6px 12px; }
+
+    .card-body-instituidor   { padding: 16px; }
+    .instituidor-tabela-resumo-wrapper { padding: 0 16px 20px; }
+
+    /* Filtros e docs em coluna */
+    .filtros-e-docs-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .filtros-docs-separador { display: none; }
+
+    .instituidor-docs-grupo {
+        gap: 8px;
+        width: 100%;
+    }
+
+    .instituidor-doc-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: .8rem;
+        padding: 7px 12px;
+    }
+}
+
+/* ── Mobile Pequeno (≤ 767px) ────────────────────────────────────────────── */
+@media screen and (max-width: 767px) {
+    /* Cabeçalho */
+    .card-header-instituidor { padding: 11px 14px; }
+    .card-header-titulo-instituidor { font-size: .9rem; }
+
+    .btn-salvar-requerentes { font-size: .76rem; padding: 5px 11px; }
+
+    /* Corpo */
+    .card-body-instituidor   { padding: 14px; }
+    .instituidor-tabela-resumo-wrapper { padding: 0 14px 16px; }
+
+    /* Filtros e docs em coluna */
+    .filtros-e-docs-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .filtros-docs-separador { display: none; }
+
+    .instituidor-docs-grupo {
+        gap: 6px;
+        width: 100%;
+    }
+
+    .instituidor-doc-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: .78rem;
+        padding: 7px 10px;
+    }
+
+    /* Tabela resumo */
+    .instituidor-tabela-resumo thead th,
+    .instituidor-tabela-resumo tbody td {
+        padding: 8px 10px;
+        font-size: .78rem;
+    }
+
+    .instituidor-tabela-nome { max-width: 120px; }
+
+    /* Cofre — colapsa para coluna única e span-4 vira full-width */
+    .instituidor-cofre-campos {
+        grid-template-columns: 1fr !important;
+        padding: 10px 12px 12px;
+    }
+
+    /* Em mobile, span-4 ocupa a coluna única */
+    .instituidor-cofre-campos > .span-4 { grid-column: 1 / -1 !important; }
+
+    .instituidor-cofre-btn-adicionar { width: 100%; justify-content: center; }
+
+    /* Span full */
+    .form-grid-2 .campo-flutuante.span-2 { grid-column: 1 / -1; }
+}
+
+@media screen and (max-width: 480px) {
+    .card-header-esquerda-instituidor { gap: 8px; }
+    .search-wrapper-instituidor       { max-width: 100%; }
+    .filtros-btns-instituidor         { gap: 5px; }
+    .filter-btn-instituidor           { font-size: .76rem; padding: 6px 11px; }
+}
+
+/* ── Mobile Pequeno (≤ 480px) ────────────────────────────────────────────── */
+@media screen and (max-width: 480px) {
+    .card-header-instituidor { padding: 10px 12px; }
+    .card-header-titulo-instituidor { font-size: .85rem; }
+
+    .btn-salvar-requerentes { font-size: .75rem; padding: 5px 10px; }
+
+    .card-body-instituidor   { padding: 12px; }
+    .instituidor-tabela-resumo-wrapper { padding: 0 12px 14px; }
+
+    /* Filtros e docs em coluna */
+    .filtros-e-docs-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .filtros-docs-separador { display: none; }
+
+    .instituidor-docs-grupo {
+        gap: 6px;
+        width: 100%;
+    }
+
+    .instituidor-doc-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: .76rem;
+        padding: 7px 10px;
+    }
+
+    /* Tabela resumo */
+    .instituidor-tabela-resumo thead th,
+    .instituidor-tabela-resumo tbody td {
+        padding: 8px 10px;
+        font-size: .76rem;
+    }
+
+    .instituidor-tabela-nome { max-width: 100px; }
+}
+
+/* ── Alto Contraste (WCAG 1.4.11) ───────────────────────────────────────── */
+@media (prefers-contrast: high) {
+    .card-funcionalidade-instituidor.card-preenchido {
+        border-left-width: 6px;
+    }
+    .card-funcionalidade-instituidor.card-incompleto {
+        border-left-width: 6px;
+    }
+    .instituidor-progresso-barra {
+        border: 1px solid currentColor;
+    }
+}
+
+/* ── Redução de Movimento (WCAG 2.3.3) ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .instituidor-progresso-fill {
+        transition: none;
+    }
+    .btn-card-exibir-ocultar-instituidor .fa-chevron-down,
+    .btn-card-exibir-ocultar-instituidor span.fa-chevron-down {
+        transition: none;
+    }
+    #cadastroInstituidorForm:not(.hidden),
+    #TemposServicoForm:not(.hidden),
+    #ReservaRemuneradaForm:not(.hidden),
+    #ReformaForm:not(.hidden),
+    #RBGHIForm:not(.hidden) {
+        animation: none;
+    }
+}
+
+
+/* ==========================================================================
+11. ACESSIBILIDADE
+========================================================================== */
+
+@media (prefers-contrast: high) {
+    .card-funcionalidade-instituidor.instituidor-card--ativo { border-width: 3px; }
+    .instituidor-doc-btn       { outline: 2px solid currentColor; outline-offset: 1px; }
+    .filter-btn-instituidor.active { outline: 2px solid #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-funcionalidade-instituidor,
+    .btn-salvar-instituidor,
+    .filter-btn-instituidor,
+    .instituidor-doc-btn,
+    .instituidor-cofre-btn-remover,
+    .instituidor-cofre-btn-adicionar,
+    .instituidor-btn-editar-entrada,
+    .instituidor-btn-excluir-entrada { transition: none; }
+}

@@ -1,0 +1,1420 @@
+/*
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║  ── CSS SIGPEM: style-calculo.css                                             ║
+║                                                                               ║
+║  v3.0.0 — Versão completa:                                                    ║
+║                                                                               ║
+║  Conformidade: SonarQube S1940 | Fortify CWE-20/116 | WCAG 2.1 AA             ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* ==========================================================================
+1. ABA E HEADER
+========================================================================== */
+
+.aba-calculo {
+    padding: var(--spacing-lg, 24px) var(--spacing-xl, 32px);
+}
+
+/* Alinhado ao título do ui-requerentes (regra compartilhada em style.css) */
+.titulo-aba-calculo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+    font-weight: 700;
+    color: var(--color-secondary);
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid var(--color-primary);
+}
+
+.titulo-aba-calculo span[class*="fa-"] {
+    color: var(--color-primary, #1e5fa8);
+    font-size: 1.8rem;
+}
+
+/* ==========================================================================
+   2. FILTROS E BUSCA
+   ========================================================================== */
+
+.filtros-container-calculo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.search-wrapper-calculo {
+    position: relative;
+    max-width: 400px;
+}
+
+.search-icon-calculo {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-tertiary);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.search-box-calculo {
+    width: 100%;
+    padding: 8px 12px 8px 36px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--border-radius-xl, 20px);
+    font-size: 0.875rem;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box-calculo:focus {
+    border-color: var(--color-primary, #1e5fa8);
+    box-shadow: 0 0 0 3px rgba(30, 95, 168, 0.12);
+}
+
+.filtros-btns-calculo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    /* reset do <fieldset>: remove a borda/caixa do browser (padrão ui-requerentes) */
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-inline-size: 0;
+}
+
+.filter-btn-calculo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border: 1.5px solid var(--color-gray-200, #e2e8f0);
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--color-gray-600, #4b5563);
+    background: var(--color-background-primary, #fff);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.filter-btn-calculo:hover {
+    border-color: var(--color-primary, #2c68bc);
+    color: var(--color-primary, #2c68bc);
+    background: rgba(44, 104, 188, 0.05);
+}
+
+.filter-btn-calculo.active,
+.filter-btn-calculo[aria-pressed="true"] {
+    background: var(--color-primary, #2c68bc);
+    border-color: var(--color-primary, #2c68bc);
+    color: #ffffff;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(44, 104, 188, 0.28);
+}
+
+.filter-btn-calculo span[class*="fa-"] {
+    font-size: 12px;
+}
+
+/* ==========================================================================
+   3. GRID DE CARDS
+   ========================================================================== */
+
+.funcionalidades-grid-calculo {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+/* ==========================================================================
+   4. CARDS — ESTADO ATIVO / OCULTO
+   ========================================================================== */
+
+.card-calculo--oculto {
+    display: none !important;
+}
+
+.card-calculo--ativo {
+    display: flex !important;
+}
+
+/* ==========================================================================
+   5. CARD — HEADER, BODY, FOOTER
+   ========================================================================== */
+
+.card-funcionalidade-calculo {
+    flex-direction: column;
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-lg, 12px);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card-funcionalidade-calculo[data-expanded="true"] {
+    border-color: var(--color-primary, #1e5fa8);
+    box-shadow: 0 4px 20px rgba(30, 95, 168, 0.12);
+}
+
+/* Header do card */
+.card-header-calculo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--color-gradient,
+        linear-gradient(135deg, #2c68bc 0%, #1a4a8a 100%));
+    color: #fff;
+    gap: 12px;
+}
+
+/* Título do card (antes "badge"): texto limpo, padrão ui-requerentes.
+   Seletor com especificidade maior para sobrepor a regra de pílula em style.css. */
+.card-header-calculo .card-badge-calculo {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    border-radius: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: none;
+    letter-spacing: 0.015em;
+    line-height: 1.25;
+    min-width: 0;
+}
+
+.card-icone-calculo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.card-icone-calculo span[class*="fa-"] {
+    color: #ffffff;
+    font-size: 1.05rem;
+}
+
+/* Grupo à esquerda do header: ícone + título (padrão ui-requerentes) */
+.card-header-esquerda-calculo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.card-header-esquerda-calculo .card-icone-calculo {
+    margin-left: 0;
+    flex-shrink: 0;
+}
+
+/* Botão Salvar/Atualizar empurrado para a direita do header */
+.btn-salvar-calculo {
+    margin-left: auto;
+}
+
+/* Botão Salvar/Atualizar do card (padrão ui-requerentes/instituidor) */
+.btn-salvar-calculo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    background: #107c41;
+    color: #fff;
+    border: 1px solid #0b592e;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, opacity 0.1s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-salvar-calculo:hover {
+    background: #0d8a48;
+    border-color: #0b592e;
+}
+
+.btn-salvar-calculo:active {
+    opacity: 0.85;
+}
+
+.btn-salvar-calculo--salvo {
+    background: rgba(34, 197, 94, 0.85);
+    border-color: rgba(34, 197, 94, 0.95);
+    cursor: default;
+}
+
+.btn-salvar-calculo span[class*="fa-"] {
+    font-size: 0.82rem;
+    pointer-events: none;
+}
+
+/* ── Resumo dos dados salvos por card ─────────────────────────────────────── */
+.calc-tabela-resumo-wrapper {
+    padding: 0 20px 18px;
+    margin-top: 4px;
+}
+
+.calc-tabela-resumo-titulo {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--color-border-secondary, #e2e8f0);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-secondary, #1a3a6b);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.calc-tabela-resumo-titulo span[class*="fa-"] {
+    color: var(--color-primary, #1e5fa8);
+    font-size: 0.78rem;
+}
+
+.calc-tabela-resumo-scroll {
+    overflow-x: auto;
+    border-radius: var(--border-radius-md, 8px);
+    border: 1px solid var(--color-border-secondary, #e2e8f0);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+}
+
+.calc-tabela-resumo {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    background: var(--color-background-primary, #fff);
+}
+
+.calc-tabela-resumo thead {
+    background: linear-gradient(135deg, #2c68bc 0%, #1a4a8a 100%);
+}
+
+.calc-tabela-resumo thead th {
+    padding: 9px 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #fff;
+    border: none;
+}
+
+.calc-tabela-resumo tbody tr {
+    border-bottom: 1px solid var(--color-border-tertiary, #f1f5f9);
+    transition: background 0.12s ease;
+}
+
+.calc-tabela-resumo tbody tr:last-child {
+    border-bottom: none;
+}
+
+.calc-tabela-resumo tbody tr:hover {
+    background: rgba(44, 104, 188, 0.04);
+}
+
+.calc-tabela-resumo tbody td {
+    padding: 8px 14px;
+    vertical-align: middle;
+}
+
+.calc-tabela-campo {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary, #64748b);
+    white-space: nowrap;
+    width: 40%;
+}
+
+.calc-tabela-valor {
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--color-secondary, #1a3a6b);
+}
+
+/* Body do card */
+.card-body-calculo {
+    padding: 16px 20px 8px;
+    border-bottom: 1px solid var(--color-border-tertiary);
+}
+
+/* Body vazio (sem descrição): colapsa para o formulário encostar no header */
+.card-body-calculo:empty {
+    display: none;
+}
+
+.card-titulo-calculo {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin: 0 0 4px;
+}
+
+.card-descricao-calculo {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Footer do card — contém o formulário */
+.card-footer-calculo {
+    padding: 16px 20px 20px;
+}
+
+/* Reset do <fieldset> do formulário: remove a borda/caixa do browser (padrão ui-requerentes) */
+.card-footer-calculo fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-inline-size: 0;
+}
+
+/* Legenda do fieldset: oculta visualmente (título já está no header), mantida p/ leitores de tela */
+.card-footer-calculo fieldset > legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── Harmonização dos campos (Cálculo / Distribuição) ─────────────────────── */
+/* Espaçamento consistente e alinhamento ao topo para os textos de apoio (hints)
+   não esticarem/desalinharem as linhas; visual mais moderno e respirável. */
+.card-footer-calculo .campos-grid {
+    gap: 18px 0;
+}
+
+.card-footer-calculo [class*="form-grid-"] {
+    gap: 14px;
+    margin-bottom: 6px;
+    align-items: start;
+}
+
+.card-footer-calculo .subtitulo-secao-form {
+    margin-top: 18px;
+    margin-bottom: 10px;
+}
+
+.card-footer-calculo .campos-grid > .subtitulo-secao-form:first-child {
+    margin-top: 4px;
+}
+
+/* Texto de apoio abaixo do campo: cor/altura consistentes */
+.card-footer-calculo .campo-hint,
+.card-footer-calculo .campo-flutuante small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--color-text-tertiary, #94a3b8);
+    font-style: italic;
+}
+
+/* ==========================================================================
+   6. CAMPOS CALCULADOS (readonly)
+   ========================================================================== */
+
+.campo-flutuante input[readonly],
+.campo-flutuante input[aria-readonly="true"] {
+    background-color: var(--color-background-secondary);
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+    border-bottom-style: dashed;
+    border-bottom-color: var(--color-border-secondary);
+    pointer-events: none;
+}
+
+.campo-flutuante:has(input[readonly]) label,
+.campo-flutuante:has(input[aria-readonly="true"]) label {
+    color: var(--color-text-tertiary);
+    font-style: italic;
+}
+
+#postoCalculoPensaoMil {
+    font-weight: 500;
+    color: var(--color-primary, #1e5fa8) !important;
+    border-bottom-color: var(--color-primary, #1e5fa8) !important;
+    border-bottom-style: dashed !important;
+    background: var(--color-background-info, #e8f0fb) !important;
+}
+
+/* ==========================================================================
+   7. CONTRACHEQUE SIMULADO
+   ========================================================================== */
+
+.contracheque-container {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+}
+
+.contracheque-wrap {
+    width: 100%;
+    border: 1px solid var(--color-border-secondary, #d1d5db);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-family: var(--font-sans);
+    background: var(--color-background-primary);
+    box-shadow: 0 2px 12px rgba(44, 104, 188, 0.08);
+}
+
+/* Cabeçalho — gradiente navy moderno (padrão do sistema) */
+.cc-cabecalho {
+    display: flex;
+    align-items: stretch;
+    background: linear-gradient(135deg, #2c68bc 0%, #1a4a8a 100%);
+    color: #fff;
+    min-height: 68px;
+}
+
+.cc-logo-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    border-right: 1px solid var(--color-border-tertiary);
+    min-width: 68px;
+}
+
+.cc-logo-icon {
+    font-size: 2rem;
+    color: var(--color-primary, #1e5fa8);
+    opacity: 0.85;
+}
+
+.cc-titulo-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    text-align: center;
+}
+
+.cc-org {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+}
+
+.cc-subtorg {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-top: 2px;
+}
+
+.cc-subtorg-menor {
+    font-size: 0.6875rem;
+    color: var(--color-text-secondary);
+    margin-top: 1px;
+}
+
+.cc-doc-titulo {
+    margin-top: 6px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    padding: 3px 12px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.cc-periodo-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    min-width: 108px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.14);
+}
+
+.cc-periodo-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.82);
+    letter-spacing: 0.4px;
+}
+
+.cc-periodo-val {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 3px;
+    text-transform: uppercase;
+}
+
+/* Tabela de informações do militar */
+.cc-tabela-info {
+    width: 100%;
+    border-collapse: collapse;
+    border-bottom: 1.5px solid var(--color-border-primary);
+}
+
+.cc-info-label {
+    width: 15%;
+    padding: 6px 10px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    background: #eef2f9;
+    white-space: nowrap;
+}
+
+.cc-info-val {
+    padding: 5px 10px;
+    font-size: 0.8125rem;
+    color: var(--color-text-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+}
+
+.cc-info-nome {
+    font-weight: 500;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+/* Tabela de rendimentos */
+.cc-tabela-rendimentos {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.cc-thead-tr {
+    background: #1a4a8a;
+}
+
+.cc-th {
+    padding: 7px 10px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #fff;
+    border: none;
+    text-align: left;
+}
+
+/* Garante texto branco no cabeçalho mesmo nas colunas Código/Percentual
+   (as classes .cc-td-cod / .cc-td-info forçam cinza nas células do corpo). */
+.cc-thead-tr .cc-th,
+.cc-th.cc-td-cod,
+.cc-th.cc-td-info {
+    color: #fff;
+}
+
+.cc-th.cc-td-val,
+.cc-td.cc-td-val {
+    text-align: right;
+}
+
+.cc-td {
+    padding: 5px 10px;
+    font-size: 0.8125rem;
+    color: var(--color-text-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    vertical-align: middle;
+}
+
+.cc-td-cod  { width: 8%;  font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-secondary); }
+.cc-td-desc { width: 32%; font-weight: 500; }
+.cc-td-info { width: 14%; text-align: center; color: var(--color-text-secondary); font-size: 0.75rem; }
+.cc-td-val  { width: 15%; }
+
+.cc-linha-rendimento .cc-td-val:nth-child(4) {
+    color: var(--color-success, #0f6e56);
+    font-weight: 500;
+}
+
+.cc-td-despesa:not(:empty) {
+    color: var(--color-danger, #a32d2d);
+}
+
+.cc-tfoot-tr {
+    background: var(--color-background-secondary);
+    border-top: 1.5px solid var(--color-border-primary);
+}
+
+.cc-td-total {
+    font-weight: 700;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--color-text-primary);
+}
+
+.cc-td-total-val {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #1a4a8a;
+    text-align: right;
+}
+
+.cc-tabela-rendimentos tbody tr:nth-child(even) {
+    background: var(--color-background-tertiary);
+}
+
+.cc-tabela-rendimentos tbody tr:hover {
+    background: var(--color-background-info, #e8f0fb);
+    transition: background-color 0.15s ease;
+}
+
+/* Rodapé do contracheque */
+.cc-rodape {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--color-border-tertiary);
+    font-size: 0.6875rem;
+    color: var(--color-text-tertiary);
+    background: var(--color-background-secondary);
+    font-style: italic;
+}
+
+.cc-rodape span[class*="fa-"] {
+    color: var(--color-warning, #854f0b);
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+/* Placeholder do contracheque */
+.contracheque-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--color-text-tertiary);
+    border: 1.5px dashed var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-secondary);
+    min-height: 120px;
+}
+
+.contracheque-placeholder span[class*="fa-"] {
+    font-size: 2rem;
+    color: var(--color-border-secondary);
+    opacity: 0.6;
+}
+
+.contracheque-placeholder p {
+    font-size: 0.875rem;
+    margin: 0;
+    max-width: 380px;
+}
+
+/* ==========================================================================
+   8. TABELA DE DISTRIBUIÇÃO DE COTAS
+   ========================================================================== */
+
+.distribuicao-container {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+}
+
+.distribuicao-wrap {
+    width: 100%;
+    border: 1.5px solid var(--color-border-primary);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    font-size: 0.8125rem;
+    background: var(--color-background-primary);
+}
+
+/* Título da seção de distribuição */
+.dist-titulo-box {
+    text-align: center;
+    padding: 10px 16px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-primary);
+    background: var(--color-background-secondary);
+    border-bottom: 1.5px solid var(--color-border-primary);
+}
+
+/* Tabela principal */
+.dist-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+/* Header da tabela */
+.dist-thead-tr {
+    background: var(--color-primary, #1e5fa8);
+}
+
+.dist-th {
+    padding: 8px 10px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+    border: 0.5px solid rgba(255, 255, 255, 0.2);
+    text-align: center;
+}
+
+.dist-th.dist-td-bene {
+    text-align: left;
+}
+
+/* Células de dados */
+.dist-td {
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+    color: var(--color-text-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    text-align: center;
+    vertical-align: middle;
+}
+
+.dist-td-bene {
+    text-align: left;
+    font-weight: 500;
+    width: 30%;
+}
+
+.dist-td-perc {
+    width: 17%;
+    font-family: var(--text-total);
+    font-size: 0.8125rem;
+}
+
+.dist-td-soma {
+    font-weight: 600;
+    color: var(--color-primary, #1e5fa8);
+}
+
+.dist-td-valor {
+    width: 19%;
+    text-align: right;
+    font-weight: 500;
+    color: var(--color-success, #0f6e56);
+    font-family: var(--font-mono);
+}
+
+/* Linhas coloridas por beneficiário */
+.cc-row-ex-esposa {
+    background: #fff8e6;
+}
+.cc-row-ex-esposa:hover {
+    background: #ffefc0;
+}
+
+.cc-row-viuva {
+    background: #e8f0fb;
+}
+.cc-row-viuva:hover {
+    background: #cfe1f7;
+}
+
+.cc-row-filhos {
+    background: #e8f7ef;
+}
+.cc-row-filhos:hover {
+    background: #c9eedd;
+}
+
+/* Rodapé da tabela de distribuição */
+.dist-tfoot-tr {
+    background: var(--color-primary, #1e5fa8);
+    border-top: 2px solid var(--color-primary, #1e5fa8);
+}
+
+.dist-td-total {
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    color: #ffffff;
+    padding: 10px;
+    text-align: center;
+}
+
+.dist-td-total-val {
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: #ffffff !important;
+    font-family: var(--font-mono);
+    padding: 10px;
+}
+
+/* Rodapé de aviso */
+.dist-rodape {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--color-border-tertiary);
+    font-size: 0.6875rem;
+    color: var(--color-text-tertiary);
+    background: var(--color-background-secondary);
+    font-style: italic;
+}
+
+.dist-rodape span[class*="fa-"] {
+    color: var(--color-warning, #854f0b);
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+/* Placeholder da tabela de distribuição */
+.distribuicao-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--color-text-tertiary);
+    border: 1.5px dashed var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-secondary);
+    min-height: 120px;
+}
+
+.distribuicao-placeholder span[class*="fa-"] {
+    font-size: 2rem;
+    color: var(--color-border-secondary);
+    opacity: 0.6;
+}
+
+.distribuicao-placeholder p {
+    font-size: 0.875rem;
+    margin: 0;
+    max-width: 380px;
+}
+
+/* ==========================================================================
+   9. RESPONSIVIDADE
+   ========================================================================== */
+
+@media screen and (max-width: 1500px) {
+    .aba-calculo {
+        padding: 16px 20px;
+    }
+
+    .filtros-btns-calculo {
+        gap: 6px;
+    }
+
+    .filter-btn-calculo {
+        font-size: 0.80rem;
+        padding: 6px 12px;
+    }
+
+    .cc-td-cod  { width: 10%; }
+    .cc-td-desc { width: 28%; }
+    .cc-td-info { display: none; }
+
+    .cc-tabela-rendimentos thead th.cc-td-info,
+    .cc-tabela-rendimentos tbody td.cc-td-info {
+        display: none;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .aba-calculo {
+        padding: 12px 16px;
+    }
+
+    .titulo-aba-calculo {
+        font-size: 1.125rem;
+    }
+
+    .search-wrapper-calculo {
+        max-width: 100%;
+    }
+
+    .filtros-btns-calculo {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-btn-calculo {
+        justify-content: center;
+    }
+
+    /* Contracheque mobile */
+    .cc-cabecalho {
+        flex-direction: column;
+    }
+    .cc-logo-area {
+        border-right: none;
+        border-bottom: 1px solid var(--color-border-tertiary);
+        padding: 8px;
+    }
+    .cc-logo-icon { font-size: 1.5rem; }
+    .cc-titulo-area {
+        border-right: none;
+        border-bottom: 1px solid var(--color-border-tertiary);
+        padding: 8px 12px;
+    }
+    .cc-doc-titulo { font-size: 0.75rem; padding: 2px 8px; }
+    .cc-periodo-area {
+        border-left: none;
+        padding: 8px;
+        flex-direction: row;
+        gap: 8px;
+    }
+    .cc-tabela-rendimentos thead th:nth-child(5),
+    .cc-tabela-rendimentos tbody td:nth-child(5),
+    .cc-tabela-rendimentos thead th:nth-child(6),
+    .cc-tabela-rendimentos tbody td:nth-child(6) {
+        display: none;
+    }
+    .cc-td, .cc-th { padding: 4px 6px; font-size: 0.75rem; }
+
+    /* Distribuição mobile */
+    .dist-td-bene { width: auto; }
+    .dist-td { font-size: 0.75rem; padding: 6px 6px; }
+}
+
+@media screen and (max-width: 480px) {
+    .dist-tabela { font-size: 0.6875rem; }
+    .dist-td-perc:nth-child(3) { display: none; }
+    .dist-th:nth-child(3) { display: none; }
+}
+
+/* ==========================================================================
+   10. ACESSIBILIDADE
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .card-funcionalidade-calculo,
+    .filter-btn-calculo,
+    .cc-tabela-rendimentos tbody tr,
+    .dist-tabela tbody tr {
+        transition: none;
+    }
+}
+
+@media (prefers-contrast: high) {
+    .filter-btn-calculo.active {
+        outline: 2px solid #000;
+        outline-offset: 2px;
+    }
+    .campo-flutuante input[readonly] {
+        border-bottom: 2px dashed currentColor;
+        background: transparent;
+    }
+    .contracheque-wrap,
+    .distribuicao-wrap {
+        border-width: 2px;
+    }
+}
+
+/* ==========================================================================
+   11. 🎨 PADRÃO DE CAMPOS FLUTUANTES (Design System — ref: style-requerentes.css)
+   ==========================================================================
+   Replica o padrão visual de style-requerentes.css para consistência cross-módulo.
+   ========================================================================== */
+
+/* ── Campos de entrada do Cálculo ─────────────────────────────────────────── */
+.card-footer-calculo .campo-flutuante input:not([type="checkbox"]):not([type="radio"]),
+.card-footer-calculo .campo-flutuante select {
+    height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-color: #b0b8c9;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.card-footer-calculo .campo-flutuante textarea {
+    min-height: 82px;
+    padding: 24px 12px 8px;
+    font-size: 13px;
+    border-color: #b0b8c9;
+    border-radius: 6px;
+}
+
+/* ── Foco: borda + box-shadow (WCAG 1.4.3) ──────────────────────────────── */
+.card-footer-calculo .campo-flutuante input:focus,
+.card-footer-calculo .campo-flutuante select:focus,
+.card-footer-calculo .campo-flutuante textarea:focus {
+    border-color: var(--color-primary, #1e5fa8);
+    box-shadow: 0 0 0 3px rgba(30, 95, 168, .12),
+                0 1px 2px rgba(0, 0, 0, .05);
+    outline: none;
+}
+
+/* ── :focus-visible — WCAG 2.1 SC 2.4.7 ──────────────────────────────────── */
+.card-footer-calculo .campo-flutuante input:focus-visible,
+.card-footer-calculo .campo-flutuante select:focus-visible,
+.card-footer-calculo .campo-flutuante textarea:focus-visible {
+    outline: 2px solid var(--color-primary, #1e5fa8);
+    outline-offset: 1px;
+}
+
+/* ── Label ao focar ─────────────────────────────────────────────────────────── */
+.card-footer-calculo .campo-flutuante input:focus + label,
+.card-footer-calculo .campo-flutuante select:focus + label,
+.card-footer-calculo .campo-flutuante textarea:focus + label {
+    color: var(--color-primary, #1e5fa8);
+}
+
+/* ── :focus-visible nos botões de filtro do Cálculo ─────────────────────── */
+.filter-btn-calculo:focus-visible {
+    outline: 2px solid var(--color-primary, #1e5fa8);
+    outline-offset: 2px;
+}
+
+.search-box-calculo:focus-visible {
+    outline: 2px solid var(--color-primary, #1e5fa8);
+    outline-offset: 1px;
+}
+
+/* ==========================================================================
+   12. 🖨️ BOTÕES DE EXPORTAÇÃO DE DOCUMENTOS (DocumentGenerator)
+   ==========================================================================
+   Estilização dos botões que acionam globalThis.DocumentGenerator.exportarParaWord().
+   ========================================================================== */
+
+.btn-exportar-doc-calculo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border: 1.5px solid var(--color-primary, #1e5fa8);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--color-primary, #1e5fa8);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    white-space: nowrap;
+}
+
+.btn-exportar-doc-calculo:hover {
+    background: var(--color-primary, #1e5fa8);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(30, 95, 168, 0.25);
+}
+
+.btn-exportar-doc-calculo:focus-visible {
+    outline: 2px solid var(--color-primary, #1e5fa8);
+    outline-offset: 2px;
+}
+
+.btn-exportar-doc-calculo:active {
+    opacity: 0.85;
+    transform: scale(0.98);
+}
+
+/* ==========================================================================
+   13. 📊 CONTRACHEQUE E TABELAS
+   (transferido de style.css — responsabilidade exclusiva da aba Cálculo)
+   ========================================================================== */
+
+.contracheque-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding-bottom: 0.625rem;
+  margin-bottom: var(--space-lg);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-secondary);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.posto-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15.625rem, 1fr));
+  gap: 0.875rem;
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  background: linear-gradient(135deg, var(--color-gray-50) 0%, white 100%);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-md);
+}
+
+.posto-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.625rem 0.875rem;
+  background: white;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast);
+}
+
+.posto-item:hover {
+  transform: translateX(0.1875rem);
+}
+
+.posto-label {
+  font-size: 0.8125rem;
+  color: var(--color-gray-600);
+}
+
+.posto-value {
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.contracheque-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.contracheque-tabela th {
+  padding: 0.875rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: white;
+  background: var(--color-gradient);
+}
+
+.contracheque-tabela td {
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+  text-align: center;
+  border-bottom: 1px solid var(--color-gray-200);
+  transition: background var(--transition-fast);
+}
+
+.contracheque-tabela tbody tr:nth-child(even) {
+  background: var(--color-gray-50);
+}
+
+.contracheque-tabela tbody tr:hover {
+  background: #e3f2fd;
+}
+
+.descricao-cell {
+  text-align: left !important;
+  padding-left: 1.125rem !important;
+  font-weight: 500;
+  color: var(--color-secondary);
+}
+
+.valor-cell {
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.total-row {
+  background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%) !important;
+  color: white !important;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.total-row td {
+  border-bottom: none;
+}
+
+/* ── Cards de informações adicionais (Menu Inicial) ──────────────────────── */
+.info-adicional-menu-inicial {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+  margin-top: 30px;
+  animation: fadeInGlobal 0.6s ease-out 0.6s backwards;
+}
+
+.info-card-menu-inicial {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid var(--color-primary);
+  transition: all 0.3s ease;
+}
+
+.info-card-menu-inicial:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 16px rgba(44, 104, 188, 0.12);
+}
+
+.info-card-menu-inicial > i,
+.info-card-menu-inicial > span[class*='fa-'] {
+  font-size: 28px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.info-conteudo-menu-inicial {
+  flex: 1;
+}
+
+.info-conteudo-menu-inicial h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0 0 8px 0;
+}
+
+.info-conteudo-menu-inicial p {
+  font-size: 0.9rem;
+  color: #6c757d;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ── Aba de Requerentes — header e ações globais ─────────────────────────── */
+.header-aba {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.acoes-globais-requerentes {
+  display: flex;
+  gap: 10px;
+}
+
+.divisor-aba {
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  margin: 40px 0 20px 0;
+}
+
+/* ==========================================================================
+   14. 📱 RESPONSIVIDADE — CONTRACHEQUE
+   ========================================================================== */
+
+/* ── Tablet (≤ 768px) ────────────────────────────────────────────────────── */
+@media screen and (max-width: 768px) {
+  .contracheque-container {
+    overflow-x: auto;
+  }
+}
+
+/* ── Mobile (≤ 640px) ────────────────────────────────────────────────────── */
+@media screen and (max-width: 640px) {
+  .contracheque-container {
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .posto-info {
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+  }
+
+  .contracheque-tabela-wrapper {
+    overflow-x: auto;
+    margin: 0 calc(var(--space-md) * -1);
+    padding: 0 var(--space-md);
+  }
+
+  .contracheque-tabela {
+    min-width: 34.375rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* ── Mobile Muito Pequeno (≤ 29.9375rem) ────────────────────────────────── */
+@media (max-width: 29.9375rem) {
+  .contracheque-tabela {
+    min-width: 31.25rem;
+    font-size: 0.6875rem;
+  }
+}
+
+/* ── Correções iOS/Safari ────────────────────────────────────────────────── */
+@supports (-webkit-touch-callout: none) {
+  .contracheque-tabela-wrapper {
+    overflow: scroll;
+  }
+}
+
+/* ==========================================================================
+   15. 🖨️ IMPRESSÃO — CONTRACHEQUE
+   ========================================================================== */
+@media print {
+  .contracheque-container,
+  .campos-grid,
+  .posto-info,
+  .contracheque-tabela {
+    page-break-inside: avoid;
+  }
+
+  .contracheque-tabela {
+    border: 1px solid #000 !important;
+  }
+
+  .contracheque-tabela th,
+  .total-row {
+    background: #e0e0e0 !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/*
+   🏁 FIM DO ARQUIVO — style-calculo.css v3.2.0
+   v3.2.0 — Seção 13 (Contracheque e Tabelas) e responsividade
+             transferidas de style.css para centralizar estilos do Cálculo.
+*/

@@ -1,0 +1,988 @@
+<!--
+╔═══════════════════════════════════════════════════════════════════════════════════════════════╗
+║   ── HTML: SIGPeM                                                                             ║
+║   SISTEMA INTEGRADO DE GESTÃO DE PENSÃO MILITAR – EXÉRCITO BRASILEIRO                         ║
+║   Mantido por: DAP - Diretoria de Assistência ao Pessoal                                      ║
+║   Versão: v3.0.0.0 | Projeto Completo                                                         ║
+╔═══════════════════════════════════════════════════════════════════════════════════════════════╗                                                                                              ║
+║   Descrição: Sistema web para cálculo de pensão e composição de documentação geradora         ║
+║   de direito no Processo de Pensão Militar.                                                   ║
+║                                                                                               ║
+║   Conformidade: Fortify e SonarQube                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Impede indexação de sistema interno por mecanismos de busca -->
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Content-Security-Policy
+      LEMBRETE SERVIDOR: implementar também via cabeçalho HTTP para maior robustez
+      (a meta tag pode ser contornada por injeção no DOM).
+      'unsafe-inline' em style-src mantido por dependência de bibliotecas externas;
+      substituir por nonces assim que possível.-->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://script.google.com;
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com;
+        img-src 'self' data: https:;
+        font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com;
+        connect-src 'self' https://docs.google.com https://script.google.com;
+        object-src 'none';
+        frame-ancestors 'none';
+        base-uri 'self';
+        form-action 'self';
+        upgrade-insecure-requests;
+      "
+    />
+
+    <!-- Desabilita permissões de hardware desnecessárias (Fortify: Excessive Permissions) -->
+    <meta name="permissions-policy" content="geolocation=(), microphone=(), camera=(), payment=()" />
+
+    <!-- LEMBRETE SERVIDOR: adicionar cabeçalho HTTP X-Content-Type-Options: nosniff -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      name="description"
+      content="SIGPeM-EB - Sistema Integrado de Gestão de Pensão Militar do Exército Brasileiro"
+    />
+    <!-- Nome pessoal omitido do campo author para evitar exposição em metadado público
+        (Fortify: Information Exposure via meta tag) -->
+    <meta name="author" content="DAP - Diretoria de Assistência ao Pessoal" />
+
+    <title>SIGPeM-EB | Sistema Integrado de Gestão de Pensão Militar</title>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+    FONTES E ESTILOS EXTERNOS
+    ═══════════════════════════════════════════════════════════════ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Google Fonts não suporta SRI (integrity). Uso sem integrity é seguro e recomendado. -->
+    <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap"
+  rel="stylesheet"
+  crossorigin="anonymous"
+/>
+
+    <!-- Font Awesome 6.5.0 — hash SRI verificado contra o arquivo da CDN -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+
+    <!-- Estilos locais em ordem de especificidade crescente -->
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style-patch-sigpem.css" />
+    <link rel="stylesheet" href="css/style-instituidor.css" />
+    <link rel="stylesheet" href="css/style-requerentes.css" />
+    <link rel="stylesheet" href="css/style-calculo.css" />
+
+    <!-- rel="shortcut icon" omitido: atributo obsoleto, não-padrão HTML5 -->
+    <link rel="icon" href="img/imgdap.png" type="image/png" />
+  </head>
+
+  <body>
+    <!-- ═══════════════════════════════════════════════════════════════
+    CABEÇALHO FIXO — identidade visual e logos institucionais
+    role="banner" omitido: semântica implícita de <header> filho de <body>
+    (SonarQube S5254 — atributo ARIA redundante)
+    ═══════════════════════════════════════════════════════════════ -->
+    <header class="faixa-superior-principal">
+      <img src="img/imgDGP.png" alt="Logotipo do Departamento Geral de Pessoal" class="logo-dgp" />
+      <div class="titulo-container">
+        <!--
+          aria-live omitido: <h1> é estático após carregamento.
+          aria-live="polite" em heading anuncia o título a cada atualização do DOM.
+        -->
+        <h1 id="tituloPrincipal" class="titulo-principal">SIGPeM-EB</h1>
+        <p id="subtitulo" class="subtitle">Sistema Integrado de Gestão de Pensão Militar do Exército Brasileiro</p>
+      </div>
+      <!-- Área reservada para autenticação futura; ocultada pelo atributo hidden -->
+      <div id="area-usuario-futuro" hidden aria-hidden="true"></div>
+      <img src="img/imgdap.png" alt="Logotipo da Diretoria de Assistência ao Pessoal" class="logo-dap" />
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+    BARRA DE NAVEGAÇÃO PRINCIPAL
+    ═══════════════════════════════════════════════════════════════ -->
+    <nav class="menu-container" aria-label="Menu de Navegação Principal">
+      <div class="menu-suspenso">
+        <!-- Botão Menu de Navegação -->
+        <button
+          class="dropdown-btn"
+          type="button"
+          data-dropdown="menuNavegacao"
+          aria-expanded="false"
+          aria-haspopup="true"
+          aria-controls="menuNavegacao"
+        >
+          <span class="fas fa-bars" aria-hidden="true"></span>
+          MENU
+        </button>
+
+        <!--
+          <button role="menuitem"> ativa nativamente via Enter e Espaço (WCAG 2.1 SC 2.1.1).
+          Reset de estilos necessário em button.dropdown-item no CSS:
+          border:none; background:transparent; width:100%; text-align:left; cursor:pointer
+        -->
+        <div class="dropdown-menu" id="menuNavegacao" role="menu">
+          <button class="dropdown-item" type="button" data-navegar="menuInicial" role="menuitem">
+            <span class="fas fa-home" aria-hidden="true"></span> Home
+          </button>
+          <button class="dropdown-item" type="button" data-navegar="cadastroInstituidor" role="menuitem">
+            <span class="fas fa-user-tie" aria-hidden="true"></span> Instituidor
+          </button>
+          <button class="dropdown-item" type="button" data-navegar="cadastroRequerentes" role="menuitem">
+            <span class="fas fa-users" aria-hidden="true"></span> Requerentes
+          </button>
+          <button class="dropdown-item" type="button" data-navegar="calculoPensao" role="menuitem">
+            <span class="fas fa-calculator" aria-hidden="true"></span> Cálculo da Pensão
+          </button>
+          <button class="dropdown-item" type="button" data-navegar="gerarDocumentos" role="menuitem">
+            <span class="fas fa-file-alt" aria-hidden="true"></span> Documentação
+          </button>
+        </div>
+
+        <!-- type="button" obrigatório: evita submit acidental (Fortify CWE-352 / SonarQube S1124) -->
+        <button
+          class="dropdown-btn"
+          type="button"
+          data-dropdown="menuLimpar"
+          aria-expanded="false"
+          aria-haspopup="true"
+          aria-controls="menuLimpar"
+        >
+          <span class="fas fa-broom" aria-hidden="true"></span> EXCLUIR
+        </button>
+        <div class="dropdown-menu" id="menuLimpar" role="menu">
+          <button class="dropdown-item" type="button" data-limpar="cadastroInstituidor" role="menuitem">
+            <span class="fas fa-trash-alt" aria-hidden="true"></span> Dados Instituidor
+          </button>
+          <button class="dropdown-item" type="button" data-limpar="cadastroRequerentes" role="menuitem">
+            <span class="fas fa-trash-alt" aria-hidden="true"></span> Dados Requerentes
+          </button>
+          <button class="dropdown-item" type="button" data-limpar="calculoPensao" role="menuitem">
+            <span class="fas fa-trash-alt" aria-hidden="true"></span> Dados Cálculo da Pensão
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+    CONTEÚDO PRINCIPAL — todas as abas estão aninhadas dentro de <main>
+    ═══════════════════════════════════════════════════════════════ -->
+    <main>
+      <!-- ═══════════════════════════════════════════════════════════
+      ABA 1: MENU INICIAL
+      ═══════════════════════════════════════════════════════════════ -->
+      <section id="menuInicialAba" class="aba-menu-inicial aba visivel" aria-label="Menu inicial">
+        <!-- Filtros e pesquisa de funcionalidades -->
+        <div id="filtrosContainerMenuInicial" class="filtros-container-menu-inicial">
+          <div class="search-wrapper-menu-inicial">
+            <span class="fas fa-search search-icon-menu-inicial" aria-hidden="true"></span>
+            <input
+              type="search"
+              id="searchInputMenuInicial"
+              class="search-box-menu-inicial"
+              placeholder="Pesquisar funcionalidades..."
+              aria-label="Pesquisar funcionalidades"
+              autocomplete="off"
+            />
+          </div>
+          <fieldset id="filtrosBtnsMenuInicial" class="filtros-btns-menu-inicial">
+            <legend class="sr-only">Filtros de funcionalidades</legend>
+            <button class="filter-btn-menu-inicial active" type="button" data-filter="todos" aria-pressed="true">
+              <span class="fas fa-th" aria-hidden="true"></span> Todos
+            </button>
+            <button
+              class="filter-btn-menu-inicial"
+              type="button"
+              data-filter="cadastroInstituidor"
+              aria-pressed="false"
+            >
+              <span class="fas fa-user-plus" aria-hidden="true"></span> Cadastro do Instituidor
+            </button>
+            <button
+              class="filter-btn-menu-inicial"
+              type="button"
+              data-filter="cadastroRequerentes"
+              aria-pressed="false"
+            >
+              <span class="fas fa-users" aria-hidden="true"></span> Cadastro dos Beneficiários
+            </button>
+            <button class="filter-btn-menu-inicial" type="button" data-filter="calculoPensao" aria-pressed="false">
+              <span class="fas fa-calculator" aria-hidden="true"></span> Cálculo da Pensão Militar
+            </button>
+          </fieldset>
+        </div>
+
+        <!-- Grade de cards de funcionalidades (filtrados/pesquisados pelo EventManager) -->
+        <div id="funcionalidadesGridMenuInicial" class="funcionalidades-grid-menu-inicial">
+          <!-- CARD 1: Cadastro do Instituidor -->
+          <div
+            id="cardMenu1"
+            class="card-funcionalidade-menu-inicial"
+            data-step="1"
+            data-tipo="cadastroInstituidor"
+            data-expanded="false"
+            data-navegar="cadastroInstituidor"
+          >
+            <div class="card-header-menu-inicial">
+              <div class="card-badge-menu-inicial">Passo 1</div>
+              <div class="card-icone-menu-inicial">
+                <span class="fas fa-user-tie" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="card-body-menu-inicial">
+              <h3 class="card-titulo-menu-inicial">Cadastro do Instituidor</h3>
+              <p class="card-descricao-menu-inicial">Preencha os dados pessoais e funcionais do militar falecido.</p>
+              <ul class="card-lista-menu-inicial">
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Dados pessoais completos</li>
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Informações funcionais</li>
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Informações do óbito</li>
+              </ul>
+            </div>
+            <div class="card-footer-menu-inicial">
+              <button
+                class="btn-card-menu-inicial"
+                type="button"
+                data-navegar="cadastroInstituidor"
+                aria-label="Iniciar Cadastro do Instituidor"
+              >
+                <span class="fas fa-arrow-right" aria-hidden="true"></span> Iniciar Cadastro
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 2: Cadastro dos Requerentes -->
+          <div
+            id="cardMenu2"
+            class="card-funcionalidade-menu-inicial"
+            data-step="2"
+            data-tipo="cadastroRequerentes"
+            data-expanded="false"
+            data-navegar="cadastroRequerentes"
+          >
+            <div class="card-header-menu-inicial">
+              <div class="card-badge-menu-inicial">Passo 2</div>
+              <div class="card-icone-menu-inicial">
+                <span class="fas fa-users" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="card-body-menu-inicial">
+              <h3 class="card-titulo-menu-inicial">Cadastro dos Beneficiários</h3>
+              <p class="card-descricao-menu-inicial">Preencha as informações dos dependentes legais.</p>
+              <ul class="card-lista-menu-inicial">
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Identificação dos dependentes</li>
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Documentação necessária</li>
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Grau de parentesco</li>
+              </ul>
+            </div>
+            <div class="card-footer-menu-inicial">
+              <button
+                class="btn-card-menu-inicial"
+                type="button"
+                data-navegar="cadastroRequerentes"
+                aria-label="Cadastrar Requerentes"
+              >
+                <span class="fas fa-arrow-right" aria-hidden="true"></span> Cadastrar Requerentes
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 3: Cálculo da Pensão -->
+          <div
+            id="cardMenu3"
+            class="card-funcionalidade-menu-inicial"
+            data-step="3"
+            data-tipo="calculoPensao"
+            data-expanded="false"
+            data-navegar="calculoPensao"
+          >
+            <div class="card-header-menu-inicial">
+              <div class="card-badge-menu-inicial">Passo 3</div>
+              <div class="card-icone-menu-inicial">
+                <span class="fas fa-calculator" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="card-body-menu-inicial">
+              <h3 class="card-titulo-menu-inicial">Cálculo da Pensão Militar</h3>
+              <p class="card-descricao-menu-inicial">Realize o cálculo automático da pensão.</p>
+              <ul class="card-lista-menu-inicial">
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Cálculo automatizado</li>
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Distribuição de cotas</li>
+                <li><span class="fas fa-check-circle" aria-hidden="true"></span> Validação legislativa</li>
+              </ul>
+            </div>
+            <div class="card-footer-menu-inicial">
+              <button
+                class="btn-card-menu-inicial"
+                type="button"
+                data-navegar="calculoPensao"
+                aria-label="Calcular Pensão"
+              >
+                <span class="fas fa-arrow-right" aria-hidden="true"></span> Calcular Pensão
+              </button>
+            </div>
+          </div>
+
+        </div>
+        <!-- /#funcionalidadesGridMenuInicial -->
+
+        <!-- Informações complementares para o usuário antes de iniciar o preenchimento -->
+        <aside class="info-adicional-menu-inicial" aria-label="Informações Adicionais">
+          <div class="info-card-menu-inicial">
+            <span class="fas fa-info-circle" aria-hidden="true"></span>
+            <div class="info-conteudo-menu-inicial">
+              <h4>Documentação Necessária</h4>
+              <p>Certifique-se de ter em mãos todos os documentos do instituidor e dependentes.</p>
+            </div>
+          </div>
+          <div class="info-card-menu-inicial">
+            <span class="fas fa-clock" aria-hidden="true"></span>
+            <div class="info-conteudo-menu-inicial">
+              <h4>Tempo Estimado</h4>
+              <p>O preenchimento completo leva aproximadamente 20–30 minutos.</p>
+            </div>
+          </div>
+          <div class="info-card-menu-inicial">
+            <span class="fas fa-shield-alt" aria-hidden="true"></span>
+            <div class="info-conteudo-menu-inicial">
+              <h4>Segurança dos Dados</h4>
+              <p>Todas as informações são armazenadas localmente no seu navegador.</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+      <!-- /#menuInicialAba -->
+
+      <!-- ═══════════════════════════════════════════════════════════
+      ABA 2: CADASTRO DO INSTITUIDOR
+      ═══════════════════════════════════════════════════════════════ -->
+      <section id="cadastroInstituidorAba"
+                class="aba-instituidor aba"
+                hidden aria-labelledby="tituloAbaInstituidor">
+        <h2 id="tituloAbaInstituidor"
+            class="titulo-aba-instituidor">
+          <span class="fas fa-user-tie" aria-hidden="true"></span>
+          Cadastro do Instituidor
+        </h2>
+
+        <!-- Filtros e pesquisa de seções do Instituidor -->
+        <div id="filtrosContainerInstituidor" class="filtros-container-instituidor">
+
+          <fieldset id="filtrosBtnsInstituidor" class="filtros-btns-instituidor">
+            <legend class="sr-only">Filtro Seção Instituidor</legend>
+            <button
+              class="filter-btn-instituidor active"
+              type="button"
+              data-filter="infPessoaisInstituidor"
+              aria-pressed="true"
+            >
+              <span class="fas fa-user-plus" aria-hidden="true"></span> Instituidor
+            </button>
+            <button class="filter-btn-instituidor" type="button" data-filter="temposServico" aria-pressed="false">
+              <span class="fas fa-calculator" aria-hidden="true"></span> Tempo de Serviço
+            </button>
+            <button class="filter-btn-instituidor" type="button" data-filter="reservaRemunerada" aria-pressed="false">
+              <span class="fas fa-file-contract" aria-hidden="true"></span> Reserva
+            </button>
+            <button class="filter-btn-instituidor" type="button" data-filter="dadosReforma" aria-pressed="false">
+              <span class="fas fa-file-signature" aria-hidden="true"></span> Reforma
+            </button>
+            <button class="filter-btn-instituidor" type="button" data-filter="dadosRBGHI" aria-pressed="false">
+              <span class="fas fa-coins" aria-hidden="true"></span> RBGHI
+            </button>
+          </fieldset>
+        </div>
+        <!-- /#filtrosContainerInstituidor -->
+
+        <div id="funcionalidadesGridInstituidor" class="funcionalidades-grid-instituidor">
+
+          <section
+            id="cardInstituidor1"
+            class="card-funcionalidade-instituidor req-card--ativo"
+            data-step="1"
+            data-tipo="infPessoaisInstituidor"
+            data-expanded="true"
+            aria-labelledby="labelCardInstituidor1"
+          >
+            <div class="card-header-instituidor">
+              <div class="card-header-esquerda-instituidor">
+                <div class="card-icone-instituidor">
+                  <span class="fas fa-user-tie" aria-hidden="true"></span>
+                </div>
+                <h3 id="labelCardInstituidor1" class="card-titulo-instituidor">Instituidor</h3>
+              </div>
+              <button
+                id="btnSalvarInstituidor1"
+                class="btn-salvar-instituidor"
+                type="button"
+                aria-label="Salvar dados de Informações do Militar por 24 horas"
+                title="Salvar dados localmente por 24h"
+              >
+                <span class="fas fa-save" aria-hidden="true"></span>
+                Salvar
+              </button>
+            </div>
+            <div class="card-body-instituidor">
+              <p class="card-descricao-instituidor">Preencha os dados institucionais e funcionais do militar instituidor da Pensão.</p>
+            </div>
+            <div class="card-footer-instituidor">
+              <!-- Formulário populado por UIInstituidor._construirFormInfoPessoais(); inicia visível -->
+              <div
+                id="cadastroInstituidorForm"
+                class="visivel"
+                role="group"
+                aria-label="Formulário de Informações Pessoais do Instituidor"
+              ></div>
+            </div>
+          </section>
+          <!-- /#cardInstituidor1 -->
+
+          <!-- CARD 2: Tempos de Serviço — oculto por padrão
+                Exibido ao clicar no filtro via UIInstituidor.ativarCard(). Dados no localStorage. -->
+          <section
+            id="cardInstituidor2"
+            class="card-funcionalidade-instituidor req-card--oculto"
+            data-step="2"
+            data-tipo="temposServico"
+            data-expanded="false"
+            aria-labelledby="labelCardInstituidor2"
+          >
+            <div class="card-header-instituidor">
+              <div class="card-header-esquerda-instituidor">
+                <div class="card-icone-instituidor">
+                  <span class="fas fa-calculator" aria-hidden="true"></span>
+                </div>
+                <h3 id="labelCardInstituidor2" class="card-titulo-instituidor">Tempo de Serviço</h3>
+              </div>
+              <button
+                id="btnSalvarInstituidor2"
+                class="btn-salvar-instituidor"
+                type="button"
+                aria-label="Salvar dados de Tempo de Serviço por 24 horas"
+                title="Salvar dados localmente por 24h"
+              >
+                <span class="fas fa-save" aria-hidden="true"></span>
+                Salvar
+              </button>
+            </div>
+            <div class="card-body-instituidor">
+              <p class="card-descricao-instituidor">Preencha as informações sobre o Tempo de Serviço do militar instituidor da Pensão.</p>
+            </div>
+            <div class="card-footer-instituidor">
+
+              <!-- Formulário populado por UIInstituidor._construirFormTemposServico() -->
+              <div
+                id="TemposServicoForm"
+                class="hidden"
+                role="group"
+                aria-label="Formulário de Tempo de Serviço"
+              ></div>
+            </div>
+          </section>
+          <!-- /#cardInstituidor2 -->
+
+          <!-- CARD 3: Reserva — oculto por padrão -->
+          <section
+            id="cardInstituidor3"
+            class="card-funcionalidade-instituidor req-card--oculto"
+            data-step="3"
+            data-tipo="reservaRemunerada"
+            data-expanded="false"
+            aria-labelledby="labelCardInstituidor3"
+          >
+            <div class="card-header-instituidor">
+              <div class="card-header-esquerda-instituidor">
+                <div class="card-icone-instituidor">
+                  <span class="fas fa-file-contract" aria-hidden="true"></span>
+                </div>
+                <h3 id="labelCardInstituidor3" class="card-titulo-instituidor">Reserva</h3>
+              </div>
+              <button
+                id="btnSalvarInstituidor3"
+                class="btn-salvar-instituidor"
+                type="button"
+                aria-label="Salvar informações da Reserva por 24 horas"
+                title="Salvar dados localmente por 24h"
+              >
+                <span class="fas fa-save" aria-hidden="true"></span>
+                Salvar
+              </button>
+            </div>
+            <div class="card-body-instituidor">
+              <p class="card-descricao-instituidor">Preencha as informações sobre a Reserva Remunerada (se aplicável) do militar instituidor da Pensão.</p>
+            </div>
+            <div class="card-footer-instituidor">
+              <!-- Formulário populado por UIInstituidor._construirFormReservaRemunerada() -->
+              <div
+                id="ReservaRemuneradaForm"
+                class="hidden"
+                role="group"
+                aria-label="Formulário da Reserva Remunerada"
+              ></div>
+            </div>
+          </section>
+          <!-- /#cardInstituidor3 -->
+
+          <!-- CARD 4: Dados de Reforma — oculto por padrão -->
+          <section
+            id="cardInstituidor4"
+            class="card-funcionalidade-instituidor req-card--oculto"
+            data-step="4"
+            data-tipo="dadosReforma"
+            data-expanded="false"
+            aria-labelledby="labelCardInstituidor4"
+          >
+            <div class="card-header-instituidor">
+              <div class="card-header-esquerda-instituidor">
+                <div class="card-icone-instituidor">
+                  <span class="fas fa-file-signature" aria-hidden="true"></span>
+                </div>
+                <h3 id="labelCardInstituidor4" class="card-titulo-instituidor">Reforma</h3>
+              </div>
+              <button
+                id="btnSalvarInstituidor4"
+                class="btn-salvar-instituidor"
+                type="button"
+                aria-label="Salvar informações da Reforma por 24 horas"
+                title="Salvar dados localmente por 24h"
+              >
+                <span class="fas fa-save" aria-hidden="true"></span>
+                Salvar
+              </button>
+            </div>
+            <div class="card-body-instituidor">
+              <p class="card-descricao-instituidor">Preencha as informações referentes à Reforma (se aplicável) do militar instituidor da Pensão.</p>
+            </div>
+            <div class="card-footer-instituidor">
+              <!-- Formulário populado por UIInstituidor._construirFormReforma() -->
+              <div id="ReformaForm" class="hidden" role="group" aria-label="Formulário da Reforma"></div>
+            </div>
+          </section>
+          <!-- /#cardInstituidor4 -->
+
+          <!-- CARD 5: Dados de RBGHI — oculto por padrão -->
+          <section
+            id="cardInstituidor5"
+            class="card-funcionalidade-instituidor req-card--oculto"
+            data-step="5"
+            data-tipo="dadosRBGHI"
+            data-expanded="false"
+            aria-labelledby="labelCardInstituidor5"
+          >
+            <div class="card-header-instituidor">
+              <div class="card-header-esquerda-instituidor">
+                <div class="card-icone-instituidor">
+                  <span class="fas fa-coins" aria-hidden="true"></span>
+                </div>
+                <h3 id="labelCardInstituidor5" class="card-titulo-instituidor">RBGHI</h3>
+              </div>
+              <button
+                id="btnSalvarInstituidor5"
+                class="btn-salvar-instituidor"
+                type="button"
+                aria-label="Salvar dados de RBGHI por 24 horas"
+                title="Salvar dados localmente por 24h"
+              >
+                <span class="fas fa-save" aria-hidden="true"></span>
+                Salvar
+              </button>
+            </div>
+            <div class="card-body-instituidor">
+              <p class="card-descricao-instituidor">
+                Preencha as informações da Remuneração Base do Grau Hierárquico Imediato (se aplicável) do militar instituidor da Pensão.
+              </p>
+            </div>
+            <div class="card-footer-instituidor">
+              <!-- Formulário populado por UIInstituidor._construirFormRBGHI() -->
+              <div id="RBGHIForm" class="hidden" role="group" aria-label="Formulário da RBGHI"></div>
+            </div>
+          </section>
+          <!-- /#cardInstituidor5 -->
+        </div>
+        <!-- /#funcionalidadesGridInstituidor -->
+
+        <hr class="divisor-aba" />
+
+        <div class="botoes-navegacao">
+          <button class="btn-voltar"
+                  type="button"
+                  data-navegar="menuInicial"
+                  aria-label="Voltar para Menu Inicial">
+            <span class="fas fa-arrow-left" aria-hidden="true"></span> Voltar
+          </button>
+          <button
+            class="btn-proximo"
+            type="button"
+            data-navegar="cadastroRequerentes"
+            aria-label="Ir para Cadastro de Requerentes"
+          >
+            Próximo <span class="fas fa-arrow-right" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+      <!-- /#cadastroInstituidorAba -->
+
+      <!-- ═══════════════════════════════════════════════════════════
+      ABA 3: CADASTRO DOS REQUERENTES
+      ═══════════════════════════════════════════════════════════════ -->
+      <section id="cadastroRequerentesAba" class="aba-requerente aba" hidden aria-labelledby="tituloAbaRequerentes">
+        <h2 id="tituloAbaRequerentes" class="titulo-aba-requerentes">
+          <!-- <span> em lugar de <i> para ícones decorativos (SonarQube S5256) -->
+          <span class="fas fa-users" aria-hidden="true"></span>
+          Cadastro dos Requerentes / Beneficiários
+        </h2>
+
+        <hr class="divisor-aba" />
+
+        <div class="botoes-navegacao">
+          <button
+            class="btn-voltar"
+            type="button"
+            data-navegar="cadastroInstituidor"
+            aria-label="Voltar para Cadastro do Instituidor"
+          >
+            <span class="fas fa-arrow-left" aria-hidden="true"></span> Voltar
+          </button>
+          <button
+            class="btn-proximo"
+            type="button"
+            data-navegar="calculoPensao"
+            aria-label="Avançar para Cálculo da Pensão"
+          >
+            Próximo <span class="fas fa-arrow-right" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+      <!-- /#cadastroRequerentesAba -->
+
+      <!-- ═══════════════════════════════════════════════════════════
+      ABA 4: CÁLCULO E DISTRIBUIÇÃO DA PENSÃO MILITAR
+      ═══════════════════════════════════════════════════════════════ -->
+      <section id="calculoPensaoAba" class="aba-calculo aba" hidden aria-labelledby="tituloAbaCalculo">
+        <h2 id="tituloAbaCalculo" class="titulo-aba-calculo">
+          <span class="fas fa-calculator" aria-hidden="true"></span>
+          Cálculo e Distribuição da Pensão Militar
+        </h2>
+
+        <!-- Filtros da aba de cálculo -->
+        <div id="filtrosContainerCalculo" class="filtros-container-calculo">
+          <div class="search-wrapper-calculo">
+            <span class="fas fa-search search-icon-calculo" aria-hidden="true"></span>
+            <input
+              type="search"
+              id="searchInputCalculo"
+              class="search-box-calculo"
+              placeholder="Pesquisar campos..."
+              aria-label="Pesquisar campos do cálculo"
+              autocomplete="off"
+            />
+          </div>
+          <fieldset id="filtrosBtnsCalculo" class="filtros-btns-calculo">
+            <legend class="sr-only">Filtros de seções do Cálculo</legend>
+            <button class="filter-btn-calculo active" type="button" data-filter="infFuncionais" aria-pressed="true">
+              <span class="fas fa-user-tie" aria-hidden="true"></span> Informações do Militar
+            </button>
+            <button class="filter-btn-calculo" type="button" data-filter="calculoPensao" aria-pressed="false">
+              <span class="fas fa-calculator" aria-hidden="true"></span> Cálculo da Pensão
+            </button>
+            <button class="filter-btn-calculo" type="button" data-filter="distribuicaoPensao" aria-pressed="false">
+              <span class="fas fa-users" aria-hidden="true"></span> Distribuição da Pensão
+            </button>
+          </fieldset>
+        </div>
+
+        <!-- Grade de cards do Cálculo -->
+        <div id="funcionalidadesGridCalculo" class="funcionalidades-grid-calculo">
+          <!-- CARD 1: Informações Funcionais — ativo por padrão -->
+          <section
+            id="cardCalculo1"
+            class="card-funcionalidade-calculo card-calculo--ativo"
+            data-step="1"
+            data-tipo="infFuncionais"
+            data-expanded="true"
+            aria-labelledby="labelCardCalculo1"
+          >
+            <!-- Cabeçalho do card -->
+            <div class="card-header-calculo">
+              <div class="card-badge-calculo" id="labelCardCalculo1">
+                Passo 1 - Informações Funcionais do Instituidor
+              </div>
+              <div class="card-icone-calculo">
+                <span class="fas fa-user-tie" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Corpo do card: conteúdo injetado dinamicamente -->
+            <div class="card-body-calculo"></div>
+
+            <!-- Rodapé do card -->
+            <div class="card-footer-calculo">
+              <!-- Formulário populado por UICalculo._construirFormInfoFuncionais() -->
+              <fieldset
+                id="informacoesFuncionaisForm"
+                class="visivel"
+                aria-label="Formulário de Informações Funcionais do Instituidor"
+              >
+                <!-- Legenda para acessibilidade -->
+                <legend>Informações Funcionais</legend>
+                <!-- Campos serão injetados dinamicamente -->
+              </fieldset>
+            </div>
+          </section>
+          <!-- /#cardCalculo1 -->
+
+          <!-- CARD 2: Cálculo da Pensão — oculto por padrão -->
+          <section
+            id="cardCalculo2"
+            class="card-funcionalidade-calculo card-calculo--oculto"
+            data-step="2"
+            data-tipo="calculoPensao"
+            data-expanded="false"
+            aria-labelledby="labelCardCalculo2"
+          >
+            <!-- Cabeçalho do card -->
+            <div class="card-header-calculo">
+              <div class="card-badge-calculo" id="labelCardCalculo2">Passo 2 - Cálculo da Pensão Militar (R$)</div>
+              <div class="card-icone-calculo">
+                <span class="fas fa-calculator" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Corpo do card: conteúdo injetado dinamicamente -->
+            <div class="card-body-calculo"></div>
+
+            <!-- Rodapé do card -->
+            <div class="card-footer-calculo">
+              <!-- Formulário populado por UICalculo._construirFormCalculoPensao() -->
+              <fieldset id="calculoPensaoForm" class="hidden" aria-label="Formulário de Cálculo da Pensão Militar">
+                <!-- Legenda para acessibilidade -->
+                <legend>Cálculo da Pensão Militar</legend>
+                <!-- Campos serão injetados dinamicamente -->
+              </fieldset>
+            </div>
+          </section>
+          <!-- /#cardCalculo2 -->
+
+          <!-- CARD 3: Distribuição da Pensão — oculto por padrão -->
+          <section
+            id="cardCalculo3"
+            class="card-funcionalidade-calculo card-calculo--oculto"
+            data-step="3"
+            data-tipo="distribuicaoPensao"
+            data-expanded="false"
+            aria-labelledby="labelCardCalculo3"
+          >
+            <!-- Cabeçalho do card -->
+            <div class="card-header-calculo">
+              <div class="card-badge-calculo" id="labelCardCalculo3">Passo 3 - Distribuição das Cotas da Pensão</div>
+              <div class="card-icone-calculo">
+                <span class="fas fa-users" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Corpo do card: conteúdo injetado dinamicamente -->
+            <div class="card-body-calculo"></div>
+
+            <!-- Rodapé do card -->
+            <div class="card-footer-calculo">
+              <!-- Formulário populado por UICalculo._construirFormDistribuicaoPensao() -->
+              <fieldset
+                id="distribuicaoPensaoForm"
+                class="hidden"
+                aria-label="Formulário de Distribuição das Cotas da Pensão Militar"
+              >
+                <!-- Legenda para acessibilidade -->
+                <legend>Distribuição das Cotas da Pensão</legend>
+                <!-- Campos serão injetados dinamicamente -->
+              </fieldset>
+            </div>
+          </section>
+          <!-- /#cardCalculo3 -->
+        </div>
+        <!-- /#funcionalidadesGridCalculo -->
+
+        <hr class="divisor-aba" />
+
+        <!-- Botões de navegação -->
+        <div class="botoes-navegacao">
+          <button
+            class="btn-voltar"
+            type="button"
+            data-navegar="cadastroRequerentes"
+            aria-label="Voltar para Cadastro dos Requerentes"
+          >
+            <span class="fas fa-arrow-left" aria-hidden="true"></span>
+            <span class="sr-only">Voltar</span>
+            <!-- Texto oculto para leitores de tela -->
+            Voltar
+          </button>
+
+          <button
+            class="btn-proximo"
+            type="button"
+            data-navegar="gerarDocumentos"
+            aria-label="Avançar para Geração de Documentos"
+          >
+            Próximo
+            <span class="fas fa-arrow-right" aria-hidden="true"></span>
+            <span class="sr-only">Avançar</span>
+            <!-- Texto oculto para leitores de tela -->
+          </button>
+        </div>
+      </section>
+      <!-- /#calculoPensaoAba -->
+    </main>
+    <!-- /#main -->
+
+    <!-- Modal: Confirmação de Limpeza -->
+    <dialog
+      id="modalConfirmacao"
+      class="modal"
+      aria-modal="true"
+      aria-labelledby="modalTitulo"
+      aria-describedby="modalMensagem"
+      aria-hidden="true"
+    >
+      <div class="modal-conteudo">
+        <!-- Título do modal -->
+        <h2 id="modalTitulo">Confirmação de Limpeza</h2>
+
+        <!-- Mensagem descritiva -->
+        <p id="modalMensagem">Tem certeza que deseja limpar os dados desta aba?</p>
+
+        <!-- Botões de ação -->
+        <div class="modal-botoes">
+          <button id="btnConfirmarLimpeza" class="btn-primary" type="button" aria-label="Confirmar limpeza dos dados">
+            <span class="fas fa-check" aria-hidden="true"></span>
+            <span class="sr-only">Confirmar</span>
+            <!-- Texto oculto para leitores de tela -->
+            Sim, Limpar
+          </button>
+          <button id="btnFecharModal" class="btn-secondary" type="button" aria-label="Cancelar limpeza dos dados">
+            <span class="fas fa-times" aria-hidden="true"></span>
+            <span class="sr-only">Cancelar</span>
+            <!-- Texto oculto para leitores de tela -->
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Modal: Operação com Sucesso -->
+    <dialog
+      id="modalSucesso"
+      class="modal"
+      aria-modal="true"
+      aria-labelledby="modalSucessoTitulo"
+      aria-describedby="mensagemSucesso"
+      aria-hidden="true"
+    >
+      <div class="modal-conteudo">
+        <!-- Título do modal -->
+        <h2 id="modalSucessoTitulo" class="text-success">
+          <span class="fas fa-check-circle" aria-hidden="true"></span>
+          Operação Realizada com Sucesso!
+        </h2>
+
+        <!-- Mensagem descritiva -->
+        <p id="mensagemSucesso">Dados salvos com sucesso!</p>
+
+        <!-- Botão de ação -->
+        <div class="modal-botoes">
+          <button id="btnFecharModalSucesso" class="btn-primary" type="button" aria-label="Fechar modal de sucesso">
+            <span class="fas fa-check" aria-hidden="true"></span>
+            <span class="sr-only">Fechar</span>
+            <!-- Texto oculto para leitores de tela -->
+            OK
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+    RODAPÉ
+    ═══════════════════════════════════════════════════════════════ -->
+    <footer class="rodape">
+      <p>&copy; 2026 SIGPeM-EB — Diretoria de Assistência ao Pessoal | Exército Brasileiro</p>
+      <p>Versão v3.0.0.0</p>
+
+      <!-- Navegação do rodapé -->
+      <nav class="rodape-links" aria-label="Links institucionais do rodapé">
+        <ul>
+          <li><a href="sobre.html"> Sobre |</a></li>
+          <li><a href="privacidade.html"> Política de Privacidade |</a></li>
+          <li><a href="termos.html"> Termos de Uso |</a></li>
+          <li><a href="contato.html"> Contatos |</a></li>
+        </ul>
+      </nav>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+    BOTÃO WHATSAPP FLUTUANTE
+    ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- substitua pelo número oficial -->
+    <a
+      href="https://wa.me/556120355991?text=Bom%20dia,%20gostaria%20de%20iniciar%20um%20atendimento%20no%20suporte%20DAP."
+      id="whatsappLink"
+      class="whatsapp-flutuante"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Acessar suporte via WhatsApp (abre em nova aba)"
+      title="Canal de Suporte via WhatsApp"
+    >
+      <span class="fab fa-whatsapp" aria-hidden="true"></span>
+      <span class="sr-only">Suporte via WhatsApp</span>
+    </a>
+
+    <!-- ── BIBLIOTECAS EXTERNAS (Motores para Geração de Word) ────────────────── -->
+    <!-- Servidas localmente em js/vendor/ (sem dependência de CDN/SRI em runtime):
+         funcionam offline, eliminam o risco de hash SRI divergente bloquear o
+         carregamento e satisfazem a CSP 'self'. Ordem: PizZip → docxtemplater →
+         FileSaver. defer preserva a ordem e garante execução antes dos módulos. -->
+    <script src="js/vendor/pizzip.min.js" defer></script>
+    <script src="js/vendor/docxtemplater.min.js" defer></script>
+    <script src="js/vendor/FileSaver.min.js" defer></script>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+    SCRIPTS LOCAIS — defer garante não bloqueio do parser HTML
+    Ordem: config → utilitários de segurança → núcleo de eventos →
+    módulos de UI → inicializador dinâmico.
+    ATENÇÃO: js/init-dynamic.js não localizado no repositório —
+    verificar existência antes do deploy.
+    ═══════════════════════════════════════════════════════════════ -->
+    <script src="js/config.js" defer></script>
+    <script src="js/core/security-utils.js" defer></script>
+    <script src="js/core/notifications.js" defer></script>
+    <script src="js/core/event-manager.js" defer></script>
+    <!-- TODO: remover na próxima release — lógica incorporada ao event-manager.js -->
+    <script src="js/core/event-manager-patch.js" defer></script>
+    <script src="js/modules/mascaras.js" defer></script>
+    <script src="js/modules/api-manager.js" defer></script>
+    <script src="js/modules/parecer-numero.js" defer></script>
+    <script src="js/modules/ui-requerentes.js" defer></script>
+    <script src="js/modules/ui-instituidor.js" defer></script>
+    <script src="js/modules/ui-calculo.js" defer></script>
+    <!-- TODO: remover na próxima release — lógica incorporada ao event-manager.js -->
+    <script src="js/core/event-manager-calculo-patch.js" defer></script>
+    <script src="js/modules/document-generator.js" defer></script>
+    <!-- TODO: remover na próxima release — aliases globais confirmados como não utilizados -->
+    <script src="js/core/compat.js" defer></script>
+    <script src="js/script.js" defer></script>
+    <script src="js/init-dynamic.js" defer></script>
+
+    <!-- Novo script para WhatsApp -->
+    <script src="js/modules/mensagem-whatsapp.js" defer></script>
+  </body>
+</html>

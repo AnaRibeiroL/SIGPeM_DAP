@@ -1,0 +1,88 @@
+
+
+Ajustes para UI CÁLCULO:
+- Card "Passo 1", "Passo 2" e "Passo 3" da aba cálculo, ajustar o evento de recolher e expandir o card, deve permanecer sempre expandido;
+
+
+Ajustes para UI CÁLCULO:
+- Card Passo 2:
+Ajustes para UI CÁLCULO, card 2 "Passo 2":
+
+Primeira linha Título: "Parâmetros do Cálculo da Pensão", (CSS.GRID_4) para comportar os campos abaixo:
+- Criar o campo: "Posto/Grad. da Pensão": replicar a informação ou cálculo do mesmo campo que está no card Passo 1, id "postoCalculoPensaoMil";
+- Manter o Campo: id: "anoSoldo": sem alterações;
+- Manter o Campo: id: "percentualSoldo": sem alterações;
+- Manter o Campo: id: "soldoProporcionalCalc": sem alterações;
+
+Segunda linha Título: "Adicionais TS e Comp Disp Mil", (CSS.GRID_4) para comportar os campos abaixo:
+**Observação Importante: Será somado ao Total da Pensão no Contracheque o Valor do Adicional mais vantajoso, ou seja, de maior valor, por tanto compare o valor do Campo: id: "valorAdcTpSvCalc" com o valor do Campo: id: "valorAdcCompDispMilCalc" e some ao total da pensão o maior valor entre os dois;
+- Ajuste o Campo: id: "adicionalTempo": para que não tenha casas decimais, ou seja (40%), limitado atéx1 (80%);
+- Mantenha o Campo: id: "valorAdcTpSvCalc": sem alterações;
+- Ajuste o Campo: id: "percAdcCompDispMilCalc": deve retornar/preencher automaticamente o percentual da coluna J [9] tabela POSTO, buscar o percentual na mesma linha levando em consideração a SIGLA selecionada no campo do id: "pgRealCalculo";
+- Ajuste o Campo: id: "valorAdcCompDispMilCalc": deve calcular e retornar/preencher automaticamente o valor (R$), considerando o Campo: id: "percAdcCompDispMilCalc" multiplicado pelo valor do soldo do posto/Grad Real considerando o Posto/Grad real do campo do id: "pgRealCalculo", ou seja buscar na mesma linha levando em consideração o ano de referência do soldo no Campo: id: "anoSoldo" que determina a coluna com o valor do soldo com base no ano. Tabela da API - POSTO;
+
+Terceira linha Título: "Adicional de Habilitação", (CSS.GRID_4) para comportar os campos abaixo:
+Tabela: API - ADC_HABILITACAO
+- Mantenha o Campo: id: "tipoAdcHabilitacao": sem alterações;
+- Mantenha o Campo: id: "anoHabilitacao": campo criado;
+- Ajuste o Campo: id: "percAdcHab": deve retornar/preencher automaticamente o percentual do Adc Habilitação levando em consideração a informação do campo id: "tipoAdcHabilitacao" e id: "anoHabilitacao", busca na mesma linha a informação do percentual, porém o que determina a coluna é o ano, sendo coluna D [3] para o ano 2019, coluna E [4] para o ano 2020, coluna F [5] para o ano 2021, coluna G [6] para o ano 2022 e coluna H [7] para o ano 2023;
+- Ajuste o Campo: id: "valorAdcHabCalc": deve calcular retornar/preencher automaticamente o valor (R$) do Adc Habilitação, considerando o percentual do campo id: "percAdcHab" multiplicando pelo valor do Soldo/Grad. da Pensão id "soldoProporcionalCalc";
+
+Quarta linha Título: "Adicional Mil e Permanência", (CSS.GRID_4) para comportar os campos abaixo:
+- Ajuste o campo: id: "percAdcMilCalc": deve retornar/preencher automaticamente o percentual da coluna K [10] tabela POSTO, buscar o percentual na mesma linha levando em consideração a SIGLA selecionada no campo do id: "pgRealCalculo";
+- Ajuste o Campo: id: "valorAdcMilCalc": deve calcular retornar/preencher automaticamente o valor (R$) do Adc Militar, considerando o percentual do campo id: "percAdcMilCalc" multiplicando pelo valor do Soldo/Grad. da Pensão id "soldoProporcionalCalc";
+- Ajuste o campo: id: "percAdcPermanenciaCal": select, deve se alimentar das opções que vem da API ADC_PERMANENCIA coluna C [2] percentual;
+- Ajuste o Campo: id: "valorAdcPermanenciaCal": deve calcular retornar/preencher automaticamente o valor (R$) do Adc de Permanência, considerando o percentual do campo id: "percAdcPermanenciaCal" multiplicando pelo valor do Soldo/Grad. da Pensão id "soldoProporcionalCalc";
+
+Quinta linha Título: "Adicional Compensação Orgânica", (CSS.GRID_4) para comportar os campos abaixo:
+Tabela: API - ADC_C_ORGÂNICA
+- Ajuste o Campo: id: "adcCOrganica": deve conter as opções com os tipos de Atividade da Compensação Orgânica no select API - ADC_C_ORGÂNIC, coluna D [3], descricao;
+- Mantenha o Campo: id: "pgAdcCOrganica": sem alterações;
+- Mantenha o Campo: id: "percAdcCOrganicao": sem alterações;
+- Ajuste o Campo: id: "valorAdcCOrgCalc": deve calcular e retornar/preencher automaticamente o valor (R$), considerando o Campo: id: "percAdcCOrganicao" multiplicado pelo valor do soldo do "Posto/Grad. Comp Orgânica" do campo do id: "pgAdcCOrganica", ou seja buscar na mesma linha levando em consideração o ano de referência do soldo no Campo: id: "anoSoldo" que determina a coluna com o valor do soldo com base no ano. Tabela da API - POSTO;
+
+
+Ajustes para UI CÁLCULO:
+Deixe as cores mais e layout mais moderno e de fácil entendimento e siga essa lógica:
+- Card Passo 3: Cálculo da Divisão da Pensão Militar
+
+---Regra de Negocio para o cálculo coluna % PERCENTUAIS:
+EX-ESPOSA PENSIONADA =SE(id:"exEsposaHabilitada"="sim"; repete o mesmo percentual preenchido no campo id:"percentualExEsposa")
+
+VIÚVA =SE(id:"viuvaHabilitada"="sim"; SE(E(id:"filhosHabilitaveis"="não"; id:"exEsposaHabilitada"="sim"); 100%-id:"percentualExEsposa"; SE(E(id:"exEsposaHabilitada="não"; id:"filhosHabilitaveis"="sim"); 100%/2; SE(E(id:"exEsposaHabilitada"="não"; id:"filhosHabilitaveis"="não"); 100%; SE(id:"viuvaHabilitada"="sim"; (100%-id:"percentualExEsposa")/2; 100%-id:"percentualExEsposa")))))
+
+FILHOS HABILITÁVEIS =SEERRO(SE(id:"filhosHabilitaveis"="sim"; SE(E(id:"exEsposaHabilitada"="não"; id:"viuvaHabilitada"="não"); 100%/id:"qtdFilhos"; SE(E(id:"exEsposaHabilitada"="sim"; id:"viuvaHabilitada"="não"); (100%-id:"percentualExEsposa")/id:"qtdFilhos"; SE(E(id:"exEsposaHabilitada"="sim"; id:"viuvaHabilitada"="sim"); (100%-id:"percentualExEsposa")/2/id:"qtdFilhos"; SE(E(id:"exEsposaHabilitada"="não"; id:"viuvaHabilitada"="sim"); 100%/2/id:"qtdFilhos"; 100%-id:"percentualExEsposa"))))); 0)
+
+
+
+---Regra de Negocio para o cálculo coluna % COTA FILHOS ADC:
+EX-ESPOSA PENSIONADA =SE(id:"exEsposaHabilitada"="sim"; id:"cotaIncorporadaExEsposa"*resultado do cálculo com percentual FILHOS HABILITÁVEIS)
+
+VIÚVA =SE(id:"viuvaHabilitada"="sim"; id:"cotaIncorporadaViuva"*resultado do cálculo com percentual FILHOS HABILITÁVEIS)
+
+
+
+---Regra de Negocio para o cálculo coluna SOMA DOS PERCENTUAIS %:
+EX-ESPOSA PENSIONADA =SOMA(id:"exEsposaHabilitada"+id:"cotaIncorporadaExEsposa")
+
+VIÚVA =SOMA(id:"viuvaHabilitada"+id:"cotaIncorporadaViuva")
+
+FILHOS HABILITÁVEIS =SE(id:"filhosHabilitaveis"="sim"; resultado do cálculo com percentual FILHOS HABILITÁVEIS*id:"qtdFilhos" - id:"cotaIncorporadaExEsposa" - id:"cotaIncorporadaViuva"; SE(id:"filhosHabilitaveis"="não"; 0; SE(E(id:"exEsposaHabilitada"="sim"; id:"viuvaHabilitada"="sim"); resultado do cálculo com percentual FILHOS HABILITÁVEIS*id:"qtdFilhos" - id:"cotaIncorporadaExEsposa" - id:"cotaIncorporadaViuva"; SE(E(id:"exEsposaHabilitada"="não"; id:"viuvaHabilitada"="não"); resultado do cálculo com percentual FILHOS HABILITÁVEIS*id:"qtdFilhos")))
+
+TOTAL PENSÃO COLUNA SOMA DOS PERCENTUAIS % "SOMAR OS PERCENTUAIS % dessa coluna" (%) =SOMA(resultado da SOMA DOS PERCENTUAIS EX-ESPOSA PENSIONADA";resultado da SOMA DOS PERCENTUAIS VIÚVA;resultado da SOMA DOS PERCENTUAIS FILHOS HABILITÁVEIS)
+Observação: caso esse campo ultrapasse 100,00%, então deverá ficar vermelho para alertar que a divisão está errada.
+
+
+---Regra de Negocio para o cálculo coluna R$ VALOR:
+EX-ESPOSA PENSIONADA = SOMA DOS PERCENTUAIS % EX-ESPOSA PENSIONADA*TOTAL BRUTO DO CÁLCULO DA PENSÃO MILITAR
+
+VIÚVA = SOMA DOS PERCENTUAIS % VIÚVA*TOTAL BRUTO DO CÁLCULO DA PENSÃO MILITAR
+
+FILHOS HABILITÁVEIS = SOMA DOS PERCENTUAIS % FILHOS HABILITÁVEIS*TOTAL BRUTO DO CÁLCULO DA PENSÃO MILITAR
+
+TOTAL PENSÃO COLUNA VALOR "SOMAR OS VALORES dessa coluna" =SOMA(resultado da SOMA DO VALOR EX-ESPOSA PENSIONADA";resultado da SOMA DO VALOR VIÚVA;resultado da SOMA DO VALOR FILHOS HABILITÁVEIS)
+Observação: caso esse campo ultrapasse O VALOR TOTAL BRUTO DO CÁLCULO DA PENSÃO, então deverá ficar vermelho para alertar que a divisão está errada.
+
+
+
+

@@ -1,0 +1,1216 @@
+/*
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║  SIGPeM-EB — style-requerentes.css                                            ║
+║                                                                               ║
+║  v3.0.0 — Redesign completo:                                                  ║
+║    • Formulário único reutilizável por tipo (sem empilhamento de cards).      ║
+║    • Tabela resumo abaixo do card com ✏️ editar e 🗑️ excluir.                ║
+║                                                                               ║
+║  Conformidade: SonarQube S1940 | Fortify CWE-20/116 | WCAG 2.1 AA             ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* ==========================================================================
+1. GRID DE CARDS
+========================================================================== */
+/*
+ * Sobrescreve o style.css global que usava repeat(auto-fill, minmax(320px,1fr))
+ * e criava várias colunas. Aqui força sempre uma única coluna (1fr),
+ * deixando o card ocupar toda a largura disponível.
+ */
+#requerentesGridShell.funcionalidades-grid-requerentes,
+.funcionalidades-grid-requerentes {
+    display: grid !important;              /* usa grid layout */
+    grid-template-columns: 1fr !important; /* apenas uma coluna */
+    gap: 24px !important;                  /* espaço entre cards */
+    margin-top: 16px !important;            /* distância superior */
+    padding: 0 !important;                 /* remove padding global */
+    background: transparent !important;    /* fundo transparente */
+    width: 100%;                           /* ocupa toda largura */
+    min-width: 0;                          /* evita quebra inesperada */
+    box-sizing: border-box;                /* inclui borda/padding no cálculo */
+}
+
+/* ==========================================================================
+2. CARD — estados
+========================================================================== */
+
+/*
+ * Sobrescreve style.css global:
+ *  - cursor: pointer → default (card não é clicável)
+ *  - min-height: 250px → auto (altura cresce conforme conteúdo)
+ */
+.card-funcionalidade-requerentes {
+    background: var(--color-white, #ffffff) !important; /* fundo branco */
+    border-radius: var(--radius-lg, 12px) !important;   /* cantos arredondados */
+    border: none !important;                            /* sem borda lateral */
+    overflow: hidden !important;                        /* oculta excesso */
+    transition: box-shadow .25s ease !important;        /* animação da sombra */
+    width: 100% !important;                             /* ocupa toda largura */
+    min-width: 0 !important;                            /* evita quebra */
+    min-height: 0 !important;                           /* remove altura mínima */
+    height: auto !important;                            /* altura automática */
+    cursor: default !important;                         /* cursor padrão */
+    box-sizing: border-box !important;                  /* cálculo de box */
+    display: block !important;                          /* força block */
+    flex-direction: unset !important;                   /* remove flex global */
+}
+
+/* Estado oculto: card não aparece */
+.card-funcionalidade-requerentes.req-card--oculto {
+    display: none !important;
+}
+
+/* Estado ativo: card ganha sombra mais forte/azulada */
+.card-funcionalidade-requerentes.req-card--ativo {
+    box-shadow: 0 4px 24px rgba(44, 104, 188, .22) !important;
+}
+
+
+/* ==========================================================================
+3. CABEÇALHO AZUL DO CARD
+========================================================================== */
+
+.card-header-requerentes {
+    /* Fundo azul em gradiente para o cabeçalho */
+    background: var(--color-gradient,
+        linear-gradient(135deg, #2c68bc 0%, #1a4a8a 100%));
+    /* Espaçamento interno (topo/baixo 14px, laterais 20px) */
+    padding: 16px 20px;
+    /* Cor do texto branca */
+    color: #fff;
+    /* Layout flexível para alinhar elementos */
+    display: flex;
+    justify-content: space-between; /* distribui elementos nas extremidades */
+    align-items: center;            /* centraliza verticalmente */
+    gap: 12px;                      /* espaço entre os itens */
+}
+
+/* Lado esquerdo: ícone + título */
+.card-header-esquerda-requerentes {
+    display: flex;                  /* coloca ícone e título lado a lado */
+    align-items: center;            /* centraliza verticalmente */
+    gap: 12px;                      /* espaço entre ícone e texto */
+    flex: 1;                        /* ocupa espaço proporcional */
+    min-width: 0;                   /* evita quebra inesperada */
+}
+
+.card-icone-requerentes {
+  width: 40px;                     /* largura fixa do ícone */
+  height: 40px;                    /* altura fixa do ícone */
+  background: rgba(0, 0, 0, 0.4);  /* SOLUÇÃO: Fundo translúcido escuro para contraste */
+  border-radius: 10px;             /* cantos arredondados */
+  display: flex;                   /* centraliza conteúdo */
+    align-items: center;
+    justify-content: center;
+  font-size: 1.05rem;              /* tamanho da fonte do ícone */
+  flex-shrink: 0;                  /* impede que o ícone diminua */
+  -webkit-backdrop-filter: blur(10px); /* efeito de desfoque no fundo */
+    backdrop-filter: blur(10px);
+  color: #fff;                     /* cor do ícone */
+}
+
+.card-header-titulo-requerentes {
+    font-size: 1rem;                /* tamanho da fonte do título */
+    font-weight: 700;               /* negrito */
+    color: #fff;                    /* cor branca */
+    letter-spacing: .015em;         /* leve espaçamento entre letras */
+    white-space: nowrap;            /* impede quebra de linha */
+    overflow: hidden;               /* oculta excesso de texto */
+    text-overflow: ellipsis;        /* adiciona "..." se texto for longo */
+}
+
+/* Descrição abaixo do header */
+.card-desc-requerentes {
+    padding: 6px 20px 8px;          /* espaçamento interno */
+    font-size: .8rem;               /* texto menor */
+    color: var(--color-gray-500, #64748b); /* cor cinza */
+    border-bottom: 1px solid var(--color-gray-100, #f1f5f9); /* linha separadora */
+    margin: 0;                      /* remove margens padrão */
+    line-height: 1.4;               /* altura da linha para legibilidade */
+    background: var(--color-white, #fff); /* fundo branco */
+}
+
+
+/* ── Botão Salvar ────────────────────────────────────────────────────────── */
+
+.btn-salvar-requerentes {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+  background: #107c41; /* SOLUÇÃO: Verde corporativo de alto contraste */
+  color: #fff;        /* O texto branco agora contrasta perfeitamente */
+    border: 1px solid #0b592e;
+    border-radius: 20px;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .1s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-salvar-requerentes:hover {
+    background: rgba(255, 255, 255, .32);
+    border-color: rgba(255, 255, 255, .80);
+}
+
+.btn-salvar-requerentes:active {
+    opacity: .85;
+}
+
+.btn-salvar-requerentes--salvo {
+    background: rgba(34, 197, 94, .70);
+    border-color: rgba(34, 197, 94, .90);
+    cursor: default;
+}
+
+.btn-salvar-requerentes--editando {
+    background: rgba(245, 158, 11, .75);
+    border-color: rgba(245, 158, 11, .95);
+}
+
+.btn-salvar-requerentes:disabled {
+    opacity: .85;
+    cursor: default;
+    pointer-events: none;
+}
+
+.btn-salvar-requerentes span[class*="fa-"] {
+    font-size: .82rem;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+4. CORPO DO CARD — formulário único
+========================================================================== */
+
+.card-body-requerentes {
+    /* Espaçamento interno: topo, laterais, inferior */
+    padding: 12px 2px 12px;
+    margin: 0;                           /* remove margens padrão */
+    width: 100%;                         /* ocupa toda largura do card */
+    box-sizing: border-box;              /* inclui padding/borda no cálculo da largura */
+    min-width: 0;                       /* impede quebra de linha */
+    /* Barra de rolagem interna: o formulário rola dentro do card (não a página) */
+    max-height: 60vh;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(44, 104, 188, 0.45) transparent;
+}
+
+/* Override de maior especificidade: style.css define overflow:hidden aqui.
+   Reabilita a rolagem vertical interna do corpo do card. */
+.card-funcionalidade-requerentes .card-body-requerentes {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Estilo da barra de rolagem do corpo do card (WebKit) */
+.card-body-requerentes::-webkit-scrollbar {
+    width: 8px;
+}
+
+.card-body-requerentes::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.card-body-requerentes::-webkit-scrollbar-thumb {
+    background: rgba(44, 104, 188, 0.35);
+    border-radius: 4px;
+}
+
+.card-body-requerentes::-webkit-scrollbar-thumb:hover {
+    background: rgba(44, 104, 188, 0.55);
+}
+
+#requerentesGridShell .campos-grid {
+    gap: 0 !important;                   /* remove espaçamento extra entre blocos */
+    padding: 8px 8px 0;                  /* espaçamento interno lateral */
+    padding-top: 8px;                    /* espaço no topo para afastar campos do título */
+    background: transparent !important;  /* fundo limpo */
+    border: none !important;             /* remove borda do grid */
+}
+
+#requerentesGridShell .form-grid-8,
+#requerentesGridShell .form-grid-7,
+#requerentesGridShell .form-grid-6,
+#requerentesGridShell .form-grid-5,
+#requerentesGridShell .form-grid-4,
+#requerentesGridShell .form-grid-3,
+#requerentesGridShell .form-grid-2,
+#requerentesGridShell .form-grid-2-3 {
+    gap: 10px !important;               /* espaço horizontal entre colunas */
+    padding: 8px 8px 0;                 /* espaçamento interno lateral */
+    padding-top: 8px;                   /* espaço no topo para afastar campos do título */
+    margin-bottom: 4px !important;      /* espaço inferior entre grids */
+    border: none !important;            /* remove borda herdada do grid */
+}
+
+/* Subtítulos de seção: colados ao primeiro campo, respiro mínimo acima */
+#requerentesGridShell .subtitulo-secao-form {
+    margin: 8px 0 2px !important;       /* espaço acima e abaixo do subtítulo */
+    font-size: .81rem !important;       /* tamanho da fonte do subtítulo */
+}
+
+/* Primeira ocorrência do subtítulo não precisa da margem-top extra */
+#requerentesGridShell .campos-grid > .subtitulo-secao-form:first-child {
+    margin-top: 4px !important;
+}
+
+/* Subtítulos de seção: espaçamento extra para separação visual */
+#requerentesGridShell .subtitulo-secao-form + .subtitulo-secao-form {
+    margin-top: 8px !important;
+}
+
+/* ── Distribuição das Colunas do Grid (Homologado SonarQube) ─────────────── */
+
+#requerentesGridShell .form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#requerentesGridShell .form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#requerentesGridShell .form-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#requerentesGridShell .form-grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+#requerentesGridShell .form-grid-6 {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+#requerentesGridShell .form-grid-7 {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+#requerentesGridShell .form-grid-8 {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+#requerentesGridShell .form-grid-9 {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+#requerentesGridShell .form-grid-10 {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+/* Modificadores de tamanho de coluna (Spans) */
+#requerentesGridShell .span-2 {
+    grid-column: span 2 / span 2;
+}
+
+#requerentesGridShell .span-3 {
+    grid-column: span 3 / span 3;
+}
+
+#requerentesGridShell .span-4 {
+    grid-column: span 4 / span 4;
+}
+
+#requerentesGridShell .span-5 {
+    grid-column: span 5 / span 5;
+}
+
+#requerentesGridShell .span-6 {
+    grid-column: span 6 / span 6;
+}
+
+#requerentesGridShell .span-7 {
+    grid-column: span 7 / span 7;
+}
+
+/* ==========================================================================
+4.1 CAMPO FLUTUANTE DENTRO DO CARD REQUERENTES
+========================================================================== */
+
+#requerentesGridShell .campo-flutuante {
+    margin-bottom: 16px !important;     /* respiro e espaço acima do campo para o label flutuar */
+    padding-top: 8px;                   /* espaço no topo para afastar campos do título */
+}
+
+#requerentesGridShell .campo-flutuante input,
+#requerentesGridShell .campo-flutuante select {
+    height: 44px !important;            /* padrão global — garante label centrado em top:22px */
+    padding: 10px 12px !important;      /* igual ao global — não quebra a animação do label */
+    padding-top: 8px;                   /* espaço no topo para afastar campos do título */
+    font-size: 13px !important;         /* tamanho da fonte igual ao global */
+    border-color: #b0b8c9 !important; /* cinza azulado — visível e moderno */
+    border-radius: 5px !important;      /* cantos dos campos arredondados */
+}
+
+/* Textarea: padding-top compatível com label em top:25px (global) */
+#requerentesGridShell .campo-flutuante textarea {
+    height: auto !important;             /* altura automática */
+    min-height: 82px !important;         /* altura mínima */
+    padding: 10px 12px 8px !important;   /* espaçamento interno direita, baixo e esquerda */
+    font-size: 13px !important;          /* tamanho da fonte igual ao global */
+    border-color: #b0b8c9 !important;  /* cinza azulado — visível e moderno */
+    border-radius: 5px !important;       /* cantos dos campos arredondados */
+}
+
+/* Cor de foco alinhada ao azul primário do sistema */
+#requerentesGridShell .campo-flutuante input:focus,
+#requerentesGridShell .campo-flutuante select:focus,
+#requerentesGridShell .campo-flutuante textarea:focus {
+    border-color: var(--color-primary, #2c68bc) !important;  /* cor da borda ao foco */
+    box-shadow: 0 0 0 3px rgba(44, 104, 188, .12),           /* cor da sombra ao foco */
+                0 1px 2px rgba(0, 0, 0, .05) !important;     /* cor da sombra ao foco */
+}
+
+/* Label ao focar: azul primário do sistema (sobrescreve #2563eb do global) */
+#requerentesGridShell .campo-flutuante input:focus + label,
+#requerentesGridShell .campo-flutuante select:focus + label,
+#requerentesGridShell .campo-flutuante textarea:focus + label,
+#requerentesGridShell .campo-flutuante input:focus:not(:placeholder-shown) + label,
+#requerentesGridShell .campo-flutuante select:focus:valid + label,
+#requerentesGridShell .campo-flutuante textarea:focus:not(:placeholder-shown) + label {
+    color: var(--color-primary, #2c68bc) !important;        /* cor do label ao focar */
+}
+
+/* ==========================================================================
+5. TABELAS RESUMO DAS ENTRADAS SALVAS E BOTÕES DE AÇÃO
+========================================================================== */
+
+/* 5. TABELAS RESUMO DAS ENTRADAS SALVAS
+   -------------------------------------------------------------------------- */
+.req-tabela-resumo-wrapper {
+    padding: 0 24px 22px;   /* alinhado ao padding lateral do card-body-requerentes */
+}
+
+.req-tabela-resumo-titulo {
+    display: flex;                          /* ícone + texto lado a lado */
+    align-items: center;                    /* centraliza verticalmente */
+    gap: 7px;                               /* espaço entre ícone e texto */
+    font-size: .78rem;                      /* tamanho da fonte */
+    font-weight: 700;                       /* negrito */
+    color: var(--color-secondary, #1a3a6b); /* cor do título */
+    text-transform: uppercase;              /* texto em maiúsculas */
+    letter-spacing: .06em;                  /* espaçamento entre letras */
+    margin: 0 0 10px;                       /* espaço abaixo do título */
+    padding-top: 4px;                       /* respiro superior */
+    border-top: 1px dashed var(--color-gray-200, #e2e8f0); /* linha separadora */
+}
+
+.req-tabela-resumo-titulo .fas {
+    color: var(--color-primary, #2c68bc);   /* cor do ícone */
+    font-size: .78rem;                      /* tamanho do ícone */
+}
+
+.req-tabela-resumo-scroll {
+  overflow-x: auto;                         /* permite rolagem horizontal */
+  border-radius: var(--radius-md, 8px);     /* cantos arredondados */
+  border: 1px solid var(--color-gray-200, #e2e8f0); /* borda leve */
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .05);  /* sombra suave */
+}
+
+/* Barra de rolagem discreta para navegadores modernos */
+.req-tabela-resumo-scroll::-webkit-scrollbar {
+    height: 6px;                            /* altura da barra horizontal */
+}
+.req-tabela-resumo-scroll::-webkit-scrollbar-track {
+    background: transparent;                /* fundo invisível */
+}
+.req-tabela-resumo-scroll::-webkit-scrollbar-thumb {
+    background: rgba(44, 104, 188, .3);     /* cor azul translúcida */
+    border-radius: 4px;                     /* cantos arredondados */
+}
+.req-tabela-resumo-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(44, 104, 188, .5);     /* cor mais forte ao passar o mouse */
+}
+
+.req-tabela-resumo {
+    width: 100%;                            /* ocupa toda largura */
+    border-collapse: collapse;              /* remove espaçamento entre células */
+    font-size: .83rem;                      /* tamanho da fonte */
+    background: var(--color-white, #fff);   /* fundo branco */
+}
+
+.req-tabela-resumo thead {
+    background: linear-gradient(135deg, #2c68bc 0%, #1a4a8a 100%); /* cabeçalho azul */
+}
+
+.req-tabela-resumo thead th {
+    padding: 10px 14px;                     /* espaçamento interno */
+    font-size: .75rem;                      /* fonte menor */
+    font-weight: 700;                       /* negrito */
+    text-align: left;                       /* alinhamento à esquerda */
+    text-transform: uppercase;              /* texto em maiúsculas */
+    letter-spacing: .05em;                  /* espaçamento entre letras */
+    white-space: nowrap;                    /* impede quebra de linha */
+    color: #fff;                            /* texto branco */
+    border: none;                           /* sem borda */
+}
+
+.req-tabela-resumo tbody tr {
+    border-bottom: 1px solid var(--color-gray-100, #f1f5f9); /* linha separadora */
+    transition: background .12s ease;       /* animação ao passar o mouse */
+}
+
+.req-tabela-resumo tbody tr:last-child { border-bottom: none; }
+
+.req-tabela-resumo tbody tr:hover {
+    background: rgba(44, 104, 188, .04);    /* destaque ao passar o mouse */
+}
+
+.req-tabela-resumo tbody td {
+    padding: 9px 14px;                      /* espaçamento interno */
+    color: var(--color-gray-700, #374151);  /* cor do texto */
+    vertical-align: middle;                 /* centraliza verticalmente */
+}
+
+.req-tabela-seq {
+    width: 40px;                            /* largura fixa */
+    text-align: center;                     /* centraliza número */
+    font-weight: 700;                       /* negrito */
+    color: var(--color-primary, #2c68bc);   /* cor azul */
+    font-size: .8rem;                       /* tamanho da fonte */
+}
+
+.req-tabela-nome {
+    font-weight: 600;                       /* semi-negrito */
+    max-width: 200px;                       /* largura máxima */
+    overflow: hidden;                       /* oculta excesso */
+    text-overflow: ellipsis;                /* adiciona "..." se texto for longo */
+    white-space: nowrap;                    /* impede quebra de linha */
+}
+
+.req-tabela-cpf {
+    font-family: "Courier New", Courier, monospace; /* fonte monoespaçada */
+    font-size: .82rem;                      /* tamanho da fonte */
+    white-space: nowrap;                    /* impede quebra de linha */
+}
+
+.req-tabela-acoes {
+    white-space: nowrap;                    /* impede quebra de linha */
+    width: 84px;                            /* largura fixa */
+    text-align: center;                     /* centraliza ações */
+}
+
+.req-tabela-row--oculta { display: none; }  /* oculta linha específica */
+
+/* 5.1 BOTÃO EDITAR
+   -------------------------------------------------------------------------- */
+/* Botões Editar/Excluir alinhados ao modelo da UI-INSTITUIDOR (ícone + rótulo,
+   pílula com contorno). Mantém paridade visual entre os módulos. */
+.req-btn-editar-entrada {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: 1.5px solid var(--color-primary, #2c68bc);
+    border-radius: 7px;
+    background-color: transparent;
+    color: var(--color-primary, #2c68bc);
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 6px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.req-btn-editar-entrada:hover {
+    background-color: var(--color-primary, #2c68bc);
+    color: #ffffff;
+}
+
+.req-btn-editar-entrada:active {
+    opacity: 0.80;
+}
+
+.req-btn-editar-entrada:focus-visible {
+    outline: 3px solid rgba(44, 104, 188, 0.45);
+    outline-offset: 2px;
+}
+
+.req-btn-editar-entrada span[class*="fa-"] {
+    font-size: 0.75rem;
+    color: inherit;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+5.2 BOTÃO EXCLUIR
+-------------------------------------------------------------------------- */
+
+.req-btn-excluir-entrada {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: 1.5px solid var(--color-danger, #d9534f);
+    border-radius: 7px;
+    background-color: transparent;
+    color: var(--color-danger, #d9534f);
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.req-btn-excluir-entrada:hover {
+    background-color: var(--color-danger, #d9534f);
+    color: #ffffff;
+}
+
+.req-btn-excluir-entrada:active {
+    opacity: 0.80;
+}
+
+.req-btn-excluir-entrada:focus-visible {
+    outline: 2px solid var(--color-danger, #d9534f);
+    outline-offset: 2px;
+}
+
+.req-btn-excluir-entrada span[class*="fa-"] {
+    font-size: 0.75rem;
+    color: inherit;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   6. FILTROS, BUSCA E BOTÕES DE DOCUMENTO
+   ========================================================================== */
+
+.filtros-container-requerentes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.search-wrapper-requerentes {
+    position: relative;
+    max-width: 380px;
+}
+
+.search-icon-requerentes {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-gray-400, #94a3b8);
+    font-size: .88rem;
+    pointer-events: none;
+}
+
+.search-box-requerentes {
+    width: 100%;
+    padding: 9px 14px 9px 36px;
+    border: 1.5px solid var(--color-gray-200, #e2e8f0);
+    border-radius: 8px;
+    font-size: .875rem;
+    background: var(--color-white, #fff);
+    color: var(--color-gray-700, #374151);
+    transition: border-color .18s, box-shadow .18s;
+    box-sizing: border-box;
+}
+
+.search-box-requerentes:focus {
+    outline: none;
+    border-color: var(--color-primary, #2c68bc);
+    box-shadow: 0 0 0 3px rgba(44, 104, 188, .12);
+}
+
+/* Linha que contém filtros + separador + botões de documento */
+.filtros-e-docs-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.filtros-btns-requerentes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.filter-btn-requerentes {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border: 1.5px solid var(--color-gray-200, #e2e8f0);
+    border-radius: 20px;
+    background: var(--color-white, #fff);
+    color: var(--color-gray-600, #4b5563);
+    font-size: .82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .18s ease;
+    white-space: nowrap;
+}
+
+.filter-btn-requerentes:hover {
+    border-color: var(--color-primary, #2c68bc);
+    color: var(--color-primary, #2c68bc);
+    background: rgba(44, 104, 188, .05);
+}
+
+.filter-btn-requerentes.active {
+    background: var(--color-primary, #2c68bc);
+    border-color: var(--color-primary, #2c68bc);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(44, 104, 188, .28);
+}
+
+.filter-btn-requerentes span[class*="fa-"] {
+    font-size: .8rem;
+    color: inherit;
+    pointer-events: none;
+}
+
+/* Separador visual entre filtros e botões de documento */
+.filtros-docs-separador {
+    display: block;
+    width: 1px;
+    height: 28px;
+    background: var(--color-gray-200, #e2e8f0);
+    flex-shrink: 0;
+    margin: 0 2px;
+    align-self: center;
+}
+
+/* ==========================================================================
+   7. BOTÕES DE DOCUMENTO (Parecer, Nota BI, TPM, AATPM)
+      Design unificado, coerente e proporcional ao restante da interface.
+   ========================================================================== */
+
+.req-docs-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+/* ==========================================================================
+   BOTÕES DE DOCUMENTO (Estilo Ghost)
+   -------------------------------------------------------------------------- */
+
+.req-doc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    cursor: pointer;
+    white-space: nowrap;
+    background: var(--color-white, #fff);
+    color: var(--color-gray-700, #374151);
+    border: 1.5px solid var(--color-gray-200, #e2e8f0);
+    transition: background .18s ease, border-color .18s ease,
+                color .18s ease, box-shadow .18s ease, transform .1s ease;
+}
+
+/* Hover: Aplica um fundo cinza muito suave para feedback estático, limpando o bloco vazio */
+.req-doc-btn:hover {
+    background: var(--color-gray-50, #f9fafb);
+    border-color: var(--color-gray-300, #cbd5e1);
+}
+
+/* Feedback táctil simples ao clicar */
+.req-doc-btn:active {
+    opacity: .88;
+}
+
+/* Acessibilidade WCAG: Contorno sólido de alto contraste para navegação por teclado */
+.req-doc-btn:focus-visible {
+    outline: 2px solid var(--color-primary, #2c68bc);
+    outline-offset: 2px;
+}
+
+/* Estilização interna do ícone do botão */
+.req-doc-btn span[class*="fa-"] {
+    font-size: .82rem;
+    pointer-events: none; /* Evita que o clique no ícone quebre seletores JavaScript */
+}
+
+/* Texto descritivo interno do botão */
+.req-doc-btn-label {
+    pointer-events: none;
+    color: var(--color-gray-700, #374151);
+}
+
+/* ── Modificador: Parecer (Estilo Azul-Índigo) ───────────────────────────── */
+
+/* Define a cor de borda padrão para o tipo parecer */
+.req-doc-btn--parecer {
+    border-color: #1d4ed8;
+}
+
+/* Aplica a cor identificadora do parecer estritamente ao ícone */
+.req-doc-btn--parecer span[class*="fa-"] {
+    color: #1d4ed8;
+}
+
+/* Hover: Aplica preenchimento leve translúcido e sombra suave na cor tema */
+.req-doc-btn--parecer:hover {
+    background: rgba(29, 78, 216, .07); /* Tint suave azul */
+    box-shadow: 0 2px 8px rgba(29, 78, 216, .18);
+    /* CORREÇÃO SONARQUBE: Removidos border-color e color duplicados que já vinham do seletor pai */
+}
+
+/* Altera a cor do texto do label interno durante o hover para consistência visual */
+.req-doc-btn--parecer:hover .req-doc-btn-label {
+    color: #1d4ed8;
+}
+
+/* ── Modificador: Nota BI (Estilo Verde-Azulado) ────────────────────────── */
+
+/* Define a cor de borda padrão para o tipo Nota BI */
+.req-doc-btn--notabi {
+    border-color: #0f766e;
+}
+
+/* Aplica a cor identificadora da Nota BI estritamente ao ícone */
+.req-doc-btn--notabi span[class*="fa-"] {
+    color: #0f766e;
+}
+
+/* Hover: Aplica preenchimento leve translúcido e sombra suave na cor tema */
+.req-doc-btn--notabi:hover {
+    background: rgba(15, 118, 110, .07); /* Tint suave verde-azulado */
+    box-shadow: 0 2px 8px rgba(15, 118, 110, .18);
+    /* CORREÇÃO SONARQUBE: Removidos border-color e color duplicados que já vinham do seletor pai */
+}
+
+/* Altera a cor do texto do label interno durante o hover para consistência visual */
+.req-doc-btn--notabi:hover .req-doc-btn-label {
+    color: #0f766e;
+}
+
+/* ── Modificador: TPM (Estilo Âmbar Escuro) ─────────────────────────────── */
+
+/* Define a cor de borda padrão para o tipo TPM */
+.req-doc-btn--tpm {
+    border-color: #b45309;
+}
+
+/* Aplica a cor identificadora do TPM estritamente ao ícone */
+.req-doc-btn--tpm span[class*="fa-"] {
+    color: #b45309;
+}
+
+/* Hover: Aplica preenchimento leve translúcido e sombra suave na cor tema */
+.req-doc-btn--tpm:hover {
+    background: rgba(180, 83, 9, .07); /* Tint suave âmbar */
+    box-shadow: 0 2px 8px rgba(180, 83, 9, .18);
+    /* CORREÇÃO SONARQUBE: Removidos border-color e color duplicados do hover */
+}
+
+/* Altera a cor do texto do label interno durante o hover para consistência visual */
+.req-doc-btn--tpm:hover .req-doc-btn-label {
+    color: #b45309;
+}
+
+/* ── Modificador: AATPM (Estilo Roxo) ───────────────────────────────────── */
+
+/* Define a cor de borda padrão para o tipo AATPM */
+.req-doc-btn--aatpm {
+    border-color: #6d28d9;
+}
+
+/* Aplica a cor identificadora do AATPM estritamente ao ícone */
+.req-doc-btn--aatpm span[class*="fa-"] {
+    color: #6d28d9;
+}
+
+/* Hover: Aplica preenchimento leve translúcido e sombra suave na cor tema */
+.req-doc-btn--aatpm:hover {
+    background: rgba(109, 40, 217, .07); /* Tint suave roxo */
+    box-shadow: 0 2px 8px rgba(109, 40, 217, .18);
+    /* CORREÇÃO SONARQUBE: Removidos border-color e color duplicados do hover */
+}
+
+/* Altera a cor do texto do label interno durante o hover para consistência visual */
+.req-doc-btn--aatpm:hover .req-doc-btn-label {
+    color: #6d28d9;
+}
+
+/* ==========================================================================
+   8. CAMPO AMPARO LEGAL — readonly / autopreenchido
+   ========================================================================== */
+
+.campo-flutuante input[readonly],
+.campo-flutuante input[readOnly] {
+    background: var(--color-gray-50, #f8fafc);
+    border-color: var(--color-gray-200, #e2e8f0);
+    border-style: dashed;
+    color: var(--color-gray-600, #4b5563);
+    cursor: default;
+}
+
+.campo-flutuante input[readonly]:focus,
+.campo-flutuante input[readOnly]:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--color-gray-300, #cbd5e1);
+}
+
+.campo-flutuante:has(input[readonly]) label,
+.campo-flutuante:has(input[readOnly]) label {
+    color: var(--color-gray-400, #94a3b8);
+}
+
+/* ==========================================================================
+   9. COFRE PÚBLICO — blocos dinâmicos
+   ========================================================================== */
+
+.req-cofre-wrapper {
+    margin-top: 6px;
+    margin-bottom: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-column: 1 / -1 !important;
+    flex: 1 1 100% !important;
+}
+
+.req-cofre-wrapper.hidden {
+    display: none !important;
+}
+
+.req-cofre-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100% !important;
+}
+
+.req-cofre-bloco {
+    background: var(--color-gray-50, #f8fafc);
+    border: 1px solid var(--color-gray-200, #e2e8f0);
+    border-left: 3px solid var(--color-primary, #2c68bc);
+    border-radius: var(--radius-md, 8px);
+    overflow: hidden;
+    width: 100% !important;
+    box-sizing: border-box;
+}
+
+.req-cofre-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: rgba(44, 104, 188, .07);
+    border-bottom: 1px solid var(--color-gray-100, #f1f5f9);
+}
+
+.req-cofre-titulo {
+    font-size: .79rem;
+    font-weight: 700;
+    color: var(--color-primary, #2c68bc);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.req-cofre-btn-remover {
+    background: transparent;
+    border: 1.5px solid #dc2626;
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #dc2626;
+    transition: background .15s, color .15s;
+    flex-shrink: 0;
+}
+
+.req-cofre-btn-remover:hover { background: #dc2626; color: #fff; }
+
+.req-cofre-btn-remover span[class*="fa-"] {
+    font-size: .74rem;
+    color: inherit !important;
+    pointer-events: none;
+}
+
+.req-cofre-btn-remover.req-cofre-btn--oculto {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/*
+ * Grade de 6 colunas: Órgão de Remessa (span-4) | Remuneração (1) | Mês/Ano (1)
+ * O span-4 é declarado aqui para evitar inline styles (Fortify S1940).
+ */
+.req-cofre-campos {
+    padding: 12px 14px 14px;
+    display: grid !important;
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 15px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    align-items: start;
+}
+
+.req-cofre-campos > * {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+/* Órgão de Remessa ocupa 4 das 6 colunas */
+.req-cofre-campos > .span-4 {
+    grid-column: span 4 !important;
+}
+
+.req-cofre-barra-acoes {
+    display: flex;
+    align-items: center;
+    padding: 2px 0 4px;
+}
+
+.req-cofre-btn-adicionar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: var(--color-primary, #2c68bc);
+    border: 1.5px dashed var(--color-primary, #2c68bc);
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.req-cofre-btn-adicionar:hover {
+    background: rgba(44, 104, 188, .07);
+}
+
+.req-cofre-btn-adicionar span[class*="fa-"] {
+    font-size: .8rem;
+    color: inherit;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   10. RESPONSIVIDADE
+   ========================================================================== */
+
+@media screen and (max-width: 1100px) {
+    .filtros-e-docs-row { gap: 6px; }
+    .req-doc-btn         { padding: 6px 12px; font-size: .79rem; }
+}
+
+@media screen and (max-width: 767px) {
+    /* Cabeçalho */
+    .card-header-requerentes { padding: 11px 14px; }
+    .card-header-titulo-requerentes { font-size: .9rem; }
+
+    .btn-salvar-requerentes { font-size: .76rem; padding: 5px 11px; }
+
+    /* Corpo */
+    .card-body-requerentes   { padding: 14px; }
+    .req-tabela-resumo-wrapper { padding: 0 14px 16px; }
+
+    /* Filtros e docs em coluna */
+    .filtros-e-docs-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .filtros-docs-separador { display: none; }
+
+    .req-docs-grupo {
+        gap: 6px;
+        width: 100%;
+    }
+
+    .req-doc-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: .78rem;
+        padding: 7px 10px;
+    }
+
+    /* Tabela resumo */
+    .req-tabela-resumo thead th,
+    .req-tabela-resumo tbody td {
+        padding: 8px 10px;
+        font-size: .78rem;
+    }
+
+    .req-tabela-nome { max-width: 120px; }
+
+    /* Cofre — colapsa para coluna única e span-4 vira full-width */
+    .req-cofre-campos {
+        grid-template-columns: 1fr !important;
+        padding: 10px 12px 12px;
+    }
+
+    /* Em mobile, span-4 ocupa a coluna única */
+    .req-cofre-campos > .span-4 { grid-column: 1 / -1 !important; }
+
+    .req-cofre-btn-adicionar { width: 100%; justify-content: center; }
+
+    /* Span full */
+    .form-grid-2 .campo-flutuante.span-2 { grid-column: 1 / -1; }
+}
+
+@media screen and (max-width: 480px) {
+    .card-header-esquerda-requerentes { gap: 8px; }
+    .search-wrapper-requerentes       { max-width: 100%; }
+    .filtros-btns-requerentes         { gap: 5px; }
+    .filter-btn-requerentes           { font-size: .76rem; padding: 6px 11px; }
+}
+
+/* ==========================================================================
+11. ACESSIBILIDADE
+========================================================================== */
+
+@media (prefers-contrast: high) {
+    .card-funcionalidade-requerentes.req-card--ativo { border-width: 3px; }
+    .req-doc-btn       { outline: 2px solid currentColor; outline-offset: 1px; }
+    .filter-btn-requerentes.active { outline: 2px solid #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-funcionalidade-requerentes,
+    .btn-salvar-requerentes,
+    .filter-btn-requerentes,
+    .req-doc-btn,
+    .req-cofre-btn-remover,
+    .req-cofre-btn-adicionar,
+    .req-btn-editar-entrada,
+    .req-btn-excluir-entrada { transition: none; }
+}
+
+/* ==========================================================================
+12. MODAL — Seleção de requerente para documentos por beneficiário (TPM/AATPM)
+========================================================================== */
+
+.req-doc-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.55);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+
+.req-doc-modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.35);
+    overflow: hidden;
+}
+
+.req-doc-modal-titulo {
+    margin: 0;
+    padding: 18px 20px 6px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.req-doc-modal-sub {
+    margin: 0;
+    padding: 0 20px 14px;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.req-doc-modal-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 20px;
+    overflow-y: auto;
+}
+
+.req-doc-modal-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 12px 14px;
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.req-doc-modal-item:hover,
+.req-doc-modal-item:focus-visible {
+    border-color: #2563eb;
+    background: #eff6ff;
+    outline: none;
+}
+
+.req-doc-modal-item-nome {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.req-doc-modal-item-meta {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.req-doc-modal-acoes {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 20px 20px;
+}
+
+.req-doc-modal-cancelar {
+    padding: 9px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.req-doc-modal-cancelar:hover {
+    background: #e2e8f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .req-doc-modal-item,
+    .req-doc-modal-cancelar { transition: none; }
+}
